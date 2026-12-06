@@ -1,18 +1,133 @@
-# iMax IA
+<p align="center">
+  <img src="Resources/AppIcon.png" width="160" alt="iMax IA icon">
+</p>
 
-Native macOS app (SwiftUI + WKWebView) with ChatGPT, Claude, Gemini and Grok in a
-single window, an English interface, light/dark mode and logins that stay saved.
+<h1 align="center">iMax IA</h1>
 
-Machyavelly Inc. 2026 — Version 2.1.9
+<p align="center">
+  <b>ChatGPT, Claude, Gemini and Grok in one beautiful native Mac window.</b><br>
+  Plus your files, your clouds, a browser and your social apps, all in a single, lightweight sidebar.
+</p>
 
-## Download
+<p align="center">
+  <a href="https://github.com/machyavelly/imax-IAs/releases/latest"><img src="https://img.shields.io/github/v/release/machyavelly/imax-IAs?label=version&color=0A84FF" alt="Latest version"></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-5E5CE6" alt="Universal">
+  <img src="https://img.shields.io/badge/SwiftUI-native-F05138?logo=swift&logoColor=white" alt="SwiftUI">
+  <img src="https://img.shields.io/badge/languages-7-30D158" alt="7 languages">
+</p>
 
-Get the latest version from the [Releases page](https://github.com/machyavelly/imax-IAs/releases/latest):
-download `iMax-IA.zip`, unzip it and move `iMax IA.app` to Applications. It runs on Apple Silicon
-and Intel Macs with macOS 13 or newer. The app isn't notarized, so the first time you open it,
-right-click the app and choose **Open**.
+<p align="center">
+  <a href="https://github.com/machyavelly/imax-IAs/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Mac-iMax--IA.zip-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac"></a>
+</p>
 
-## Version 2.1.9
+<p align="center">
+  <img src="docs/screenshots/main.png" width="900" alt="iMax IA main window">
+</p>
+
+---
+
+## Why iMax IA
+
+Stop juggling browser tabs. iMax IA puts every AI you use, and everything you want to send them, one click away, in a fast native app that stays out of your way.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🤖 Every AI, one window
+ChatGPT, Claude, Gemini and Grok side by side in the sidebar, switch with **⌘1–⌘9**. Add any other AI by its address with **Add IA**. Your logins stay saved.
+
+</td>
+<td width="50%" valign="top">
+
+### 📤 Send anything to an AI
+Drop a file on an assistant, press **⌃1–⌃9** in Files, or right-click any photo, video, link, page or selected text and choose **Send to AI**. It always opens a fresh chat.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📁 A real Finder inside
+Files with Icons, List, Columns and Gallery views, Quick Look on the space bar, Spotlight search and iCloud Drive, so the file you need is right next to the chat.
+
+</td>
+<td valign="top">
+
+### ☁️ Clouds, browser and social
+Google Drive, OneDrive, MEGA and Dropbox; Safari and Chrome browsers with tabs and favorites; WhatsApp, Instagram, X, Gmail and Apple Music. Add any drive or site you like.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🪶 Light on memory
+Pages load only when you open them, idle ones are unloaded, and a cache cap keeps disk use in check. WhatsApp stays on so messages keep arriving.
+
+</td>
+<td valign="top">
+
+### 🛡️ Built-in ad blocker
+AdGuard-style blocking in every web tab, YouTube video ads skipped, with an allow list. Logins and AIs are never filtered.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🔐 Passwords with Touch ID
+Save a login per tab in your Mac's Keychain and fill it with **⌥⌘P**, protected by Touch ID.
+
+</td>
+<td valign="top">
+
+### 🌍 Speaks your language
+English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), light and dark mode, and a sidebar you arrange your way.
+
+</td>
+</tr>
+</table>
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/files.png" alt="Files"></td>
+<td width="50%"><img src="docs/screenshots/settings.png" alt="Settings › Sidebar"></td>
+</tr>
+<tr>
+<td align="center"><sub>A Finder-style file browser, right next to your AIs</sub></td>
+<td align="center"><sub>Arrange the sidebar your way</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/whatsnew.png" alt="What's New"></td>
+<td><img src="docs/screenshots/about.png" alt="About iMax IA"></td>
+</tr>
+<tr>
+<td align="center"><sub>What's New, for every version</sub></td>
+<td align="center"><sub>Native, light and made for the Mac</sub></td>
+</tr>
+</table>
+
+## Download and install
+
+1. Download **iMax-IA.zip** from the [latest release](https://github.com/machyavelly/imax-IAs/releases/latest).
+2. Unzip it and drag **iMax IA.app** to your Applications folder.
+3. The first time, **right-click the app and choose Open** (the app isn't notarized by Apple yet).
+
+Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
+
+## What's new in 2.1.9
+
+- **Send Selected Text** in every tab: from the Share button, the right-click menu or View › Send Selected Text to. Only the selection goes into a new chat, unsent.
+- **Send to AI everywhere**: the Share button is in the assistants' toolbar too, and right-click › Send to AI on a photo, video or file link works in every tab.
+
+<details>
+<summary><b>Release history</b></summary>
+
+### Version 2.1.9
 
 - **Send Selected Text** in every tab: in the Share button, in the right-click menu when text is
   selected, and in the menu bar (View › Send Selected Text to). It types only the selected text
@@ -20,7 +135,7 @@ right-click the app and choose **Open**.
 - **Send to AI everywhere**: the Share button is now in the assistants' toolbar too, and
   right-click › Send to AI on a photo, video or file link works in every tab, not only Social.
 
-## Versions 2.1.4 – 2.1.8
+### Versions 2.1.4 – 2.1.8
 
 - **Customizable sidebar**: right-click any item › Remove from Sidebar; bring it back from the
   section title's right-click menu (Show in Sidebar) or in Settings › Sidebar. Drag a section
@@ -35,7 +150,7 @@ right-click the app and choose **Open**.
   open exactly over the chat list, with the button column on the right always visible; the chat
   list has no visible scroll bar.
 
-## Version 2.1.3
+### Version 2.1.3
 
 - **What's New** window, opened from About iMax IA.
 - **WhatsApp**: ghost mode (hide blue ticks, online, last seen, typing and recording, each with its
@@ -43,7 +158,7 @@ right-click the app and choose **Open**.
   deleted messages kept as soon as they arrive.
 - **Browser**: switching between Safari and Chrome no longer makes the toolbar disappear.
 
-## Version 2.1.0
+### Version 2.1.0
 
 - **Languages**: `Resources/*.lproj` folders with English (US), English (UK), German,
   French, Spanish, Italian and Portuguese (Brazil) — interface, menus, alerts and Help.
@@ -63,7 +178,7 @@ right-click the app and choose **Open**.
   reopening the app.
 - **Gmail**: uses the same Google login as Gemini and has its own sign-in page.
 
-## Version 2.0.0
+### Version 2.0.0
 
 - **Preferences**: Files got its own tab; Compatibility became a submenu inside General.
 - **Sidebar**: **+ Add** button to add any AI by its address (generic SF Symbols
@@ -83,7 +198,35 @@ right-click the app and choose **Open**.
   Download to Mac and Send to AI on photos and videos; **Gmail** added.
 - Window menu no longer has "About iMax IA" and "iMax IA Help".
 
-## Signing (so the Keychain stops asking for your password)
+### Version 1.x highlights
+
+- Name **iMax IA**, its own icon, dedicated About and Help (menus ⌘? and iMax IA › About).
+- **Dark mode**: Preferences › Appearance → Light / Dark / Match system.
+- **AI icons in the sidebar**: 128 px PNGs built into the app (`Resources/icons`),
+  in three variants per service — light, dark and color. Nothing is downloaded at
+  runtime. Preferences › Appearance › Sidebar icons switches between "Match system"
+  (automatic light/dark) and "Colorful".
+- **Trademarks** in About and Help: each assistant with the company that owns the mark, plus
+  a notice that the logos are registered trademarks used only to identify the services
+  and that iMax IA is an independent client, not affiliated with those companies.
+- **Error panel** over the web area when a page doesn't load, with Reload,
+  Open sign-in page, Open in browser and user agent switching.
+- **Preferences › Compatibility**: choose the browser identity per service.
+
+</details>
+
+## Good to know
+
+- **Gemini and Google sign-in**: Google sometimes blocks sign-in inside apps. iMax IA lets you pick the browser identity per AI, or open Gemini in your default browser.
+- **Passkeys and the Passwords app** only work in real browsers (an Apple rule), which is why iMax IA has its own Keychain storage.
+- **Safari favorites** need Full Disk Access for iMax IA.
+- **WhatsApp extras** (ghost mode, keeping deleted messages) go against WhatsApp's terms of use; they are off by default, except saving statuses.
+- iMax IA is an independent client and is not affiliated with OpenAI, Anthropic, Google, xAI, Meta, Apple or any other service shown. All trademarks belong to their owners.
+
+<details>
+<summary><b>Full guide: building from source, features, shortcuts and code structure</b></summary>
+
+### Signing (so the Keychain stops asking for your password)
 
 Run `./make-signing-identity.sh` **once**. It creates the personal certificate
 "iMax IA Signing" in your Keychain, and `build.sh` then always signs with it.
@@ -91,7 +234,7 @@ On the first launch after that, macOS asks one last time — enter your password
 click **Always Allow**. Without it, every build has a new signature and macOS asks
 for the password again (WhatsApp, saved passwords).
 
-## How to build
+### How to build
 
 ```bash
 cd "iMax IA"
@@ -113,22 +256,7 @@ On the first launch macOS may warn that the app is from an unidentified
 developer (ad-hoc signature): right-click the app → **Open**, or System
 Settings → Privacy & Security → **Open Anyway**.
 
-## What's new in this version
-
-- Name **iMax IA**, its own icon, dedicated About and Help (menus ⌘? and iMax IA › About).
-- **Dark mode**: Preferences › Appearance → Light / Dark / Match system.
-- **AI icons in the sidebar**: 128 px PNGs built into the app (`Resources/icons`),
-  in three variants per service — light, dark and color. Nothing is downloaded at
-  runtime. Preferences › Appearance › Sidebar icons switches between "Match system"
-  (automatic light/dark) and "Colorful".
-- **Trademarks** in About and Help: each assistant with the company that owns the mark, plus
-  a notice that the logos are registered trademarks used only to identify the services
-  and that iMax IA is an independent client, not affiliated with those companies.
-- **Error panel** over the web area when a page doesn't load, with Reload,
-  Open sign-in page, Open in browser and user agent switching.
-- **Preferences › Compatibility**: choose the browser identity per service.
-
-## Gemini wasn't loading — what changed
+### Gemini wasn't loading — what changed
 
 Google refuses sign-in when the webview identifies itself as embedded Safari
 (`disallowed_useragent`), and the page stays blank without any message. Now:
@@ -144,7 +272,7 @@ Google refuses sign-in when the webview identifies itself as embedded Safari
 If none of the options work, let me know — then the way forward is to do the Google sign-in through
 `ASWebAuthenticationSession` (the system browser) and hand the session back to the app.
 
-## Sidebar
+### Sidebar
 
 Six sections; the order changes in Preferences › Sidebar (drag) or by right-clicking the
 section title (Move Section Up/Down):
@@ -169,7 +297,7 @@ The app uses PNGs in `Resources/icons` when they exist, with the same scheme as 
 `mega`, `dropbox`, `whatsapp`, `instagram`, `x`. Without the file, it draws a system
 symbol (X uses the letter 𝕏). Send me the PNGs and I'll build them in, as I did with the AIs.
 
-## Gemini / Google and passkeys
+### Gemini / Google and passkeys
 
 Google refuses sign-ins it thinks are inside an app. In order of what to try:
 
@@ -184,7 +312,7 @@ Passkeys (Touch ID) **don't work in any app's webview** unless it's a browser:
 Apple requires an entitlement granted only to approved browsers. The same applies to
 Passwords app autofill. That's why iMax IA has its own Keychain storage.
 
-## Passwords (Keychain)
+### Passwords (Keychain)
 
 Preferences › Passwords stores a username and password per tab in this Mac's **login Keychain**
 (via the Security framework, entries `com.machyavelly.imaxia.<tab>`). ⌥⌘P fills the
@@ -194,7 +322,7 @@ Touch ID first. The app fills the form but **never submits** — you click sign 
 Passwords saved in Safari live in the Passwords app, which third-party apps can't read; that's
 why there's an "Open Passwords" button to copy from there.
 
-## Sending pages and downloads to the AIs
+### Sending pages and downloads to the AIs
 
 The paper plane in the Browser, Cloud and Social bars has:
 - **Send Link** — the page's title and address in the AI's message field (not sent).
@@ -203,7 +331,7 @@ The paper plane in the Browser, Cloud and Social bars has:
 - **Send Download** — the last file downloaded in that tab (Drive, OneDrive, Dropbox,
   MEGA). Downloads go to the Downloads folder.
 
-## Shortcuts
+### Shortcuts
 
 | Shortcut | Action |
 |---|---|
@@ -218,7 +346,7 @@ The paper plane in the Browser, Cloud and Social bars has:
 | ⌘, | Preferences |
 | ⌘? | Help |
 
-## How it saves memory
+### How it saves memory
 
 - **WhatsApp always on**: opens with the app and is never unloaded, so
   messages keep arriving; it doesn't count toward the page limit.
@@ -238,7 +366,7 @@ The paper plane in the Browser, Cloud and Social bars has:
 - A single `WKProcessPool` and a single `WKWebsiteDataStore` for all of them.
 - Audio/video only plays after a user click.
 
-## Structure
+### Structure
 
 ```
 Sources/AIService.swift     the 4 services (URL, icons, user agent, domains)
@@ -266,3 +394,9 @@ build.sh                    compiles and assembles the .app
 
 To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 `AIService.all`.
+
+</details>
+
+---
+
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.9</sub></p>
