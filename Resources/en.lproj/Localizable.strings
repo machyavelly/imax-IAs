@@ -1,0 +1,6 @@
+/* iMax IA — en */
+
+"Move to Bin" = "Move to Trash";
+"Moved to the Bin." = "Moved to the Trash.";
+"Right-click an item for the usual Finder actions: Open, Quick Look, Rename, Duplicate, Copy, Move to Bin, Reveal in Finder and Copy Path. Right-click empty space for New Folder and Paste; the Paste button also appears at the bottom whenever files are on the clipboard." = "Right-click an item for the usual Finder actions: Open, Quick Look, Rename, Duplicate, Copy, Move to Trash, Reveal in Finder and Copy Path. Right-click empty space for New Folder and Paste; the Paste button also appears at the bottom whenever files are on the clipboard.";
+"Behaviour" = "Behavior";

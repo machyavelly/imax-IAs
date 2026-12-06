@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Build output (created by ./build.sh)
+iMax IA.app/
+build/
+
+# Never commit signing material or packaged builds
+*.p12
+*.zip

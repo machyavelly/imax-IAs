@@ -1,0 +1,229 @@
+import SwiftUI
+
+/// One version in What's New.
+struct Release: Identifiable {
+    enum Kind: String {
+        case new = "New", fixed = "Fixed", design = "Design", build = "Build"
+
+        var color: Color {
+            switch self {
+            case .new: return .blue
+            case .fixed: return .orange
+            case .design: return .purple
+            case .build: return .gray
+            }
+        }
+    }
+
+    let version: String
+    let date: String
+    let changes: [(Kind, String)]
+    var id: String { version }
+}
+
+/// What changed in each version: features, fixes, design and build changes.
+/// Newest first. Add an entry here with every release.
+enum ReleaseNotes {
+    static let all: [Release] = [
+        Release(version: "2.1.3", date: "2026-12-06", changes: [
+            (.new, "What's New: this window, opened from About iMax IA."),
+            (.new, "WhatsApp ghost mode: hide blue ticks, online status, last seen, typing and recording — each with its own switch in Settings › General › WhatsApp."),
+            (.new, "WhatsApp statuses: view them without appearing in the viewers list, and every status photo or video is saved to the WhatsApp Archive."),
+            (.new, "WhatsApp edited messages: the original text stays readable under the edited message."),
+            (.fixed, "Deleted WhatsApp messages are now kept the moment they arrive, even before they are decrypted on screen."),
+            (.fixed, "WhatsApp: Calls, Status, Channels and Communities no longer open over the chat list now that the button column is on the right."),
+            (.fixed, "WhatsApp: the grey scroll bars and borders are now thin and discreet."),
+            (.fixed, "Browser: switching between Safari and Chrome no longer makes the toolbar disappear."),
+            (.design, "About: the trademarks box was replaced by the What's New button.")
+        ]),
+        Release(version: "2.1.2", date: "2026-12-06", changes: [
+            (.fixed, "Sending files to an assistant rewritten: it waits until the chat page is really ready, then tries the page's upload field, a real ⌘V paste and a drop, and checks the attachment arrived."),
+            (.fixed, "WhatsApp button column moved to the right with a second method when the first doesn't take."),
+            (.build, "Every step of sending and of the WhatsApp additions is written to ~/Library/Logs/iMax IA.")
+        ]),
+        Release(version: "2.1.1", date: "2026-12-06", changes: [
+            (.build, "Build fix: the Browser tab of Settings was missing.")
+        ]),
+        Release(version: "2.1.0", date: "2026-12-06", changes: [
+            (.new, "Seven languages: English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil)."),
+            (.new, "Open iMax IA when you log in (Settings › General › Startup)."),
+            (.new, "Ad blocker for every web tab, with allowed sites and YouTube video ads skipped."),
+            (.new, "WhatsApp keeps every message that arrives, with photos, videos, voice notes and documents."),
+            (.new, "Instagram and X: complete videos, with sound."),
+            (.fixed, "Safari favorites appear as soon as Full Disk Access is allowed."),
+            (.design, "Settings › Sidebar redesigned in the macOS style.")
+        ]),
+        Release(version: "2.0.0", date: "2026-12-06", changes: [
+            (.new, "+ Add: any AI that works in a browser, by its address."),
+            (.new, "Drag to reorder the items of every sidebar section, as in the Finder."),
+            (.new, "Browser section with two browsers: Safari and Chrome (Windows identity)."),
+            (.new, "Favorites under the address field, including Safari's own."),
+            (.new, "Files: customizable toolbar and Search field; Clouds: Send to AI and Send Next Download To."),
+            (.new, "WhatsApp: button column on the right and deleted messages kept; Instagram and X: Download to Mac; Gmail added."),
+            (.fixed, "Hidden files button works, with a new icon."),
+            (.design, "Locations renamed Files, Cloud renamed Clouds; bookmarks bar removed; new Google Drive icons."),
+            (.design, "Settings: Files tab of its own; Compatibility inside General.")
+        ]),
+        Release(version: "1.3.9", date: "2026-12-05", changes: [
+            (.new, "PDFs, photos and videos open inside WhatsApp, over the chat."),
+            (.fixed, "Every file sent to an assistant opens in a new chat.")
+        ]),
+        Release(version: "1.3.8", date: "2026-12-05", changes: [
+            (.design, "Bigger download bar, also in Files and Cloud.")
+        ]),
+        Release(version: "1.3.7", date: "2026-12-05", changes: [
+            (.design, "Extra Locations bar removed; hidden-files button; Browser section; official site name in the title.")
+        ]),
+        Release(version: "1.3.6", date: "2026-12-05", changes: [
+            (.design, "Aliases show the original file's icon.")
+        ]),
+        Release(version: "1.3.5", date: "2026-12-05", changes: [
+            (.new, "Send to an AI at the top of the menu; ⌃1 to ⌃4 shortcuts.")
+        ]),
+        Release(version: "1.3.4", date: "2026-12-05", changes: [
+            (.fixed, "File name and extension fixed; WhatsApp always on; cache up to 1 GB.")
+        ]),
+        Release(version: "1.3.3", date: "2026-12-05", changes: [
+            (.fixed, "Stable signing (no more password prompt); PDFs in Social; Browser with ⌘F, zoom and ⌘L.")
+        ]),
+        Release(version: "1.3.2", date: "2026-12-05", changes: [
+            (.new, "Right-click downloads; Send to AI for Social photos and videos; download bar.")
+        ]),
+        Release(version: "1.3.1", date: "2026-12-05", changes: [
+            (.build, "Build fix (10-item limit in the Browser toolbar).")
+        ]),
+        Release(version: "1.3.0", date: "2026-12-05", changes: [
+            (.new, "Reliable sending with a notice; Send to AI in Browser, Cloud and Social; downloads in tabs.")
+        ]),
+        Release(version: "1.2.9", date: "2026-12-05", changes: [
+            (.fixed, "Quick Look with a log; path bar at the bottom; automatic iCloud download.")
+        ]),
+        Release(version: "1.2.8", date: "2026-12-05", changes: [
+            (.design, "New Google Drive and Instagram icons.")
+        ]),
+        Release(version: "1.2.7", date: "2026-12-04", changes: [
+            (.new, "Unified Browser toolbar, rearrangeable by macOS.")
+        ]),
+        Release(version: "1.2.6", date: "2026-12-04", changes: [
+            (.fixed, "Icon-only buttons again; assistants' back and forward restored.")
+        ]),
+        Release(version: "1.2.5", date: "2026-12-04", changes: [
+            (.design, "Labels next to the assistant toolbar icons (undone in 1.2.6).")
+        ]),
+        Release(version: "1.2.4", date: "2026-12-04", changes: [
+            (.new, "Sends the actual file to the assistants; aliases as folders; iCloud Drive in Locations.")
+        ]),
+        Release(version: "1.2.3", date: "2026-12-04", changes: [
+            (.fixed, "Space bar fixed; back and forward in Locations; bookmarks with favicons.")
+        ]),
+        Release(version: "1.2.2", date: "2026-12-04", changes: [
+            (.new, "Quick Look with the Space bar.")
+        ]),
+        Release(version: "1.2.1", date: "2026-12-04", changes: [
+            (.fixed, "Native Quick Look; Google Drive icons; at most 2 pages loaded to save memory.")
+        ]),
+        Release(version: "1.2.0", date: "2026-12-04", changes: [
+            (.new, "Switching accounts without a new window; bookmarks with import and export.")
+        ]),
+        Release(version: "1.1.4", date: "2026-12-04", changes: [
+            (.fixed, "OneDrive opens straight on its sign-in page.")
+        ]),
+        Release(version: "1.1.3", date: "2026-12-04", changes: [
+            (.new, "The Finder's four views; Spotlight no longer freezes; Dropbox, OneDrive and MEGA icons.")
+        ]),
+        Release(version: "1.1.2", date: "2026-12-04", changes: [
+            (.build, "Build fix (file error type, Spotlight scope).")
+        ]),
+        Release(version: "1.1.1", date: "2026-12-04", changes: [
+            (.build, "Build fix (String + Substring, Quick Look).")
+        ]),
+        Release(version: "1.1.0", date: "2026-12-04", changes: [
+            (.new, "Locations with Finder actions, Quick Look and Spotlight; Browser tabs (⌘T/⌘W); Dropbox; tabbed Settings.")
+        ]),
+        Release(version: "1.0.9", date: "2026-12-04", changes: [
+            (.fixed, "Chrome identity and the option to open Gemini in the browser.")
+        ]),
+        Release(version: "1.0.8", date: "2026-12-04", changes: [
+            (.fixed, "Firefox identity for Gemini and detection of Google's block page.")
+        ]),
+        Release(version: "1.0.7", date: "2026-12-04", changes: [
+            (.fixed, "Sign-in pop-up crash fixed; passwords in the Keychain (⌥⌘P); error log.")
+        ]),
+        Release(version: "1.0.6", date: "2026-12-04", changes: [
+            (.design, "Official app icon and logo.")
+        ]),
+        Release(version: "1.0.5", date: "2026-12-04", changes: [
+            (.new, "Locations, Cloud, Browser and Social; section order; drag and drop.")
+        ]),
+        Release(version: "1.0.4", date: "2026-12-04", changes: [
+            (.new, "Sidebar with iMax AI's, Pin (⌘D), Locations and Cloud.")
+        ]),
+        Release(version: "1.0.3", date: "2026-12-04", changes: [
+            (.design, "Trademark notice in About and Help.")
+        ]),
+        Release(version: "1.0.2", date: "2026-12-04", changes: [
+            (.design, "Assistant icons in light, dark and color.")
+        ]),
+        Release(version: "1.0.1", date: "2026-12-04", changes: [
+            (.new, "Named iMax IA; dark mode; About and Help; error panel.")
+        ]),
+        Release(version: "1.0", date: "2026-12-02", changes: [
+            (.new, "First version: ChatGPT, Claude, Gemini and Grok in one window.")
+        ])
+    ]
+}
+
+struct WhatsNewView: View {
+    @State private var selection: String? = ReleaseNotes.all.first?.version
+
+    private var current: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            List(ReleaseNotes.all, selection: $selection) { release in
+                HStack {
+                    Text(release.version)
+                        .font(.body.monospacedDigit())
+                    Spacer()
+                    if release.version == current {
+                        Text("Installed")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .tag(release.version)
+            }
+            .navigationSplitViewColumnWidth(min: 130, ideal: 150, max: 190)
+        } detail: {
+            if let release = ReleaseNotes.all.first(where: { $0.version == selection }) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("Version %@", release.version))
+                                .font(.title2.weight(.semibold))
+                            Text(release.date)
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(Array(release.changes.enumerated()), id: \.offset) { _, change in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Text(L(change.0.rawValue))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(change.0.color)
+                                    .frame(width: 60, alignment: .leading)
+                                Text(L(change.1))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(24)
+                }
+            }
+        }
+        .frame(width: 680, height: 460)
+    }
+}
