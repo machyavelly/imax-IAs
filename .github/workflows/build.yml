@@ -58,7 +58,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "iMax-IA.zip" --title "iMax IA ${GITHUB_REF_NAME#v}" --notes "Not notarized: on first launch, right-click the app and choose Open."
+        run: |
+          gh release create "$GITHUB_REF_NAME" "iMax-IA.zip" --title "iMax IA ${GITHUB_REF_NAME#v}" --notes "Not notarized: on first launch, right-click the app and choose Open."
 
       - name: Clean up keychain
         if: always()
