@@ -5,6 +5,44 @@ single window, an English interface, light/dark mode and logins that stay saved.
 
 Machyavelly Inc. 2026 — Version 2.1.9
 
+## Download
+
+Get the latest version from the [Releases page](https://github.com/machyavelly/imax-IAs/releases/latest):
+download `iMax-IA.zip`, unzip it and move `iMax IA.app` to Applications. It runs on Apple Silicon
+and Intel Macs with macOS 13 or newer. The app isn't notarized, so the first time you open it,
+right-click the app and choose **Open**.
+
+## Version 2.1.9
+
+- **Send Selected Text** in every tab: in the Share button, in the right-click menu when text is
+  selected, and in the menu bar (View › Send Selected Text to). It types only the selected text
+  into a new chat, unsent.
+- **Send to AI everywhere**: the Share button is now in the assistants' toolbar too, and
+  right-click › Send to AI on a photo, video or file link works in every tab, not only Social.
+
+## Versions 2.1.4 – 2.1.8
+
+- **Customizable sidebar**: right-click any item › Remove from Sidebar; bring it back from the
+  section title's right-click menu (Show in Sidebar) or in Settings › Sidebar. Drag a section
+  title onto another to move the whole section.
+- **Add IA, Add Drive, Add..**: add any AI, cloud drive (Clouds) or site (Social) by its address.
+- **Music**: Apple Music in Social.
+- **iCloud**: iCloud Drive is called iCloud in the sidebar, and its window and path bar say
+  iCloud Drive instead of com~apple~CloudDocs.
+- **Send Page Text** sends the selected text into a new chat; with nothing selected it still
+  attaches the whole page as a .txt file.
+- **WhatsApp fixes**: no more grey lines; Calls, Status, Channels, Communities and your profile
+  open exactly over the chat list, with the button column on the right always visible; the chat
+  list has no visible scroll bar.
+
+## Version 2.1.3
+
+- **What's New** window, opened from About iMax IA.
+- **WhatsApp**: ghost mode (hide blue ticks, online, last seen, typing and recording, each with its
+  own switch), view statuses without appearing and save them, original text of edited messages,
+  deleted messages kept as soon as they arrive.
+- **Browser**: switching between Safari and Chrome no longer makes the toolbar disappear.
+
 ## Version 2.1.0
 
 - **Languages**: `Resources/*.lproj` folders with English (US), English (UK), German,
