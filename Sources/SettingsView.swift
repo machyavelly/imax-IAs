@@ -252,9 +252,28 @@ struct SettingsView: View {
             } header: {
                 Text("Sections")
             } footer: {
-                Text("To reorder the items inside a section, drag them in the sidebar, as in the Finder.")
+                Text("To reorder the items inside a section, drag them in the sidebar, as in the Finder. Drag a section title onto another to move the section.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            ForEach(store.sectionOrder.filter { $0 != .pin }) { section in
+                Section {
+                    ForEach(store.entries(in: section)) { entry in
+                        Toggle(entry.name, isOn: Binding(
+                            get: { !store.isHidden(entry.id, in: section) },
+                            set: { store.setHidden(!$0, id: entry.id, in: section) }
+                        ))
+                    }
+                } header: {
+                    Label(section.title, systemImage: section.symbol)
+                } footer: {
+                    if section == store.sectionOrder.filter({ $0 != .pin }).last {
+                        Text("Uncheck an item to remove it from the sidebar, and check it to put it back. You can also right-click an item, or a section title, in the sidebar.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
 
             Section {

@@ -25,6 +25,28 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
+        Release(version: "2.1.9", date: "2026-12-06", changes: [
+            (.new, "Send Selected Text in every tab: in the Share button, in the right-click menu when text is selected, and in the menu bar (View › Send Selected Text to). It types only the selected text into a new chat, unsent."),
+            (.new, "Send to AI everywhere: the Share button is now in the assistants' toolbar too, and right-click › Send to AI on a photo, video or file link works in every tab, not only Social.")
+        ]),
+        Release(version: "2.1.8", date: "2026-12-06", changes: [
+            (.design, "WhatsApp: the chat list has no visible scroll bar; it still scrolls with the trackpad or mouse wheel.")
+        ]),
+        Release(version: "2.1.7", date: "2026-12-06", changes: [
+            (.fixed, "WhatsApp: the grey lines through the chat list and the open chat are gone."),
+            (.fixed, "WhatsApp: Calls, Status, Channels, Communities and your profile open exactly over the chat list, no longer shifted to the right, without a second scroll bar showing beside them, and the button column on the right stays visible.")
+        ]),
+        Release(version: "2.1.6", date: "2026-12-06", changes: [
+            (.new, "Send to AI › Send Page Text sends the text you selected, typed into a new chat's message box, unsent. With nothing selected it still attaches the whole page as a .txt file.")
+        ]),
+        Release(version: "2.1.4", date: "2026-12-06", changes: [
+            (.new, "Sidebar: right-click any item and choose Remove from Sidebar; put it back from the section title's right-click menu (Show in Sidebar) or in Settings › Sidebar. Works in every section, Desktop, Home and Documents included."),
+            (.new, "Sidebar: drag a section title onto another to move the whole section."),
+            (.new, "Clouds: Add Drive adds any cloud drive by its address. Social: Add.. adds any site."),
+            (.new, "Social: Music, for Apple Music."),
+            (.design, "iMax AI's: the Add button is now Add IA."),
+            (.design, "Files: iCloud Drive is called iCloud in the sidebar, and its window and path bar say iCloud Drive instead of com~apple~CloudDocs.")
+        ]),
         Release(version: "2.1.3", date: "2026-12-06", changes: [
             (.new, "What's New: this window, opened from About iMax IA."),
             (.new, "WhatsApp ghost mode: hide blue ticks, online status, last seen, typing and recording — each with its own switch in Settings › General › WhatsApp."),

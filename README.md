@@ -3,7 +3,7 @@
 Native macOS app (SwiftUI + WKWebView) with ChatGPT, Claude, Gemini and Grok in a
 single window, an English interface, light/dark mode and logins that stay saved.
 
-Machyavelly Inc. 2026 — Version 2.1.3
+Machyavelly Inc. 2026 — Version 2.1.9
 
 ## Version 2.1.0
 

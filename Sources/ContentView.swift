@@ -84,7 +84,8 @@ struct ContentView: View {
     @State private var renaming: PinnedChat?
     @State private var renameText = ""
     @State private var dropTarget: String?
-    @State private var addingAssistant = false
+    @State private var sectionDropTarget: SidebarSection?
+    @State private var adding: AddKind?
 
     var body: some View {
         NavigationSplitView {
@@ -109,7 +110,7 @@ struct ContentView: View {
         .onChange(of: store.selection) { _ in openSelectedPin() }
         .onAppear { openSelectedPin() }
         .sheet(item: $renaming) { chat in renameSheet(chat) }
-        .sheet(isPresented: $addingAssistant) { AddAssistantSheet() }
+        .sheet(item: $adding) { AddAssistantSheet(kind: $0) }
     }
 
     // MARK: - Sidebar
@@ -120,13 +121,7 @@ struct ContentView: View {
                 Section {
                     sectionBody(section)
                 } header: {
-                    Text(section.title)
-                        .contextMenu {
-                            Button("Move Section Up") { store.moveSection(section, by: -1) }
-                                .disabled(store.sectionOrder.first == section)
-                            Button("Move Section Down") { store.moveSection(section, by: 1) }
-                                .disabled(store.sectionOrder.last == section)
-                        }
+                    sectionHeader(section)
                 }
             }
         }
@@ -134,22 +129,81 @@ struct ContentView: View {
         .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 290)
     }
 
+    /// Section title: right-click to move it or put back removed items; drag it
+    /// onto another title to swap places, as in the Finder.
+    private func sectionHeader(_ section: SidebarSection) -> some View {
+        Text(section.title)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .overlay(alignment: .top) {
+                if sectionDropTarget == section {
+                    Rectangle().fill(Color.accentColor).frame(height: 2).offset(y: -3)
+                }
+            }
+            .onDrag {
+                NSItemProvider(object: ("imax-section:" + section.rawValue) as NSString)
+            }
+            .onDrop(of: [UTType.plainText], isTargeted: Binding(
+                get: { sectionDropTarget == section },
+                set: { sectionDropTarget = $0 ? section : (sectionDropTarget == section ? nil : sectionDropTarget) }
+            )) { providers in
+                guard let provider = providers.first else { return false }
+                _ = provider.loadObject(ofClass: NSString.self) { object, _ in
+                    guard let text = object as? String, text.hasPrefix("imax-section:"),
+                          let dragged = SidebarSection(rawValue: String(text.dropFirst("imax-section:".count)))
+                    else { return }
+                    DispatchQueue.main.async { store.moveSection(dragged, to: section) }
+                }
+                return true
+            }
+            .contextMenu {
+                Button("Move Section Up") { store.moveSection(section, by: -1) }
+                    .disabled(store.sectionOrder.first == section)
+                Button("Move Section Down") { store.moveSection(section, by: 1) }
+                    .disabled(store.sectionOrder.last == section)
+                let hidden = store.hiddenEntries(in: section)
+                if !hidden.isEmpty {
+                    Divider()
+                    Menu("Show in Sidebar") {
+                        ForEach(hidden) { entry in
+                            Button(entry.name) { store.setHidden(false, id: entry.id, in: section) }
+                        }
+                        Divider()
+                        Button("Show All") {
+                            for entry in hidden { store.setHidden(false, id: entry.id, in: section) }
+                        }
+                    }
+                }
+            }
+    }
+
+    /// "Add IA", "Add Drive" and "Add.." at the end of their sections.
+    private func addButton(_ kind: AddKind) -> some View {
+        Button {
+            adding = kind
+        } label: {
+            Label(kind.buttonTitle, systemImage: "plus")
+                .foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func removeFromSidebarButton(_ id: String, in section: SidebarSection) -> some View {
+        Button("Remove from Sidebar") { store.setHidden(true, id: id, in: section) }
+    }
+
     @ViewBuilder
     private func sectionBody(_ section: SidebarSection) -> some View {
         switch section {
         case .assistants:
-            let services = AIService.all
+            let all = AIService.all
+            let hidden = SidebarVisibility.hidden(in: .assistants)
+            let services = all.filter { !hidden.contains($0.id) }
             ForEach(services) { service in
                 assistantRow(service).tag(SidebarItem.assistant(service.id))
             }
-            .onMove { store.moveItems(services.map(\.id), key: "assistantOrder", from: $0, to: $1) }
-            Button {
-                addingAssistant = true
-            } label: {
-                Label("Add", systemImage: "plus")
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
+            .onMove { store.moveItems(all.map(\.id), visible: services.map(\.id), key: "assistantOrder", from: $0, to: $1) }
+            addButton(.assistant)
 
         case .pin:
             if pins.pins.isEmpty {
@@ -164,7 +218,9 @@ struct ContentView: View {
             }
 
         case .locations:
-            let locations = Ordering.apply(store.allLocations, key: "filesOrder") { $0.path }
+            let allLocations = Ordering.apply(store.allLocations, key: "filesOrder") { $0.path }
+            let hidden = SidebarVisibility.hidden(in: .locations)
+            let locations = allLocations.filter { !hidden.contains($0.path) }
             ForEach(locations) { location in
                 Label(location.name, systemImage: location.symbol)
                     .tag(SidebarItem.location(location.path))
@@ -176,10 +232,12 @@ struct ContentView: View {
                             Button("Remove from Files") {
                                 store.removeLocation(path: location.path)
                             }
+                        } else {
+                            removeFromSidebarButton(location.path, in: .locations)
                         }
                     }
             }
-            .onMove { store.moveItems(locations.map(\.path), key: "filesOrder", from: $0, to: $1) }
+            .onMove { store.moveItems(allLocations.map(\.path), visible: locations.map(\.path), key: "filesOrder", from: $0, to: $1) }
             Button {
                 store.addLocation()
             } label: {
@@ -189,25 +247,33 @@ struct ContentView: View {
             .buttonStyle(.plain)
 
         case .cloud:
-            let apps = Ordering.apply(WebApp.cloud, key: "cloudOrder") { $0.id }
+            let all = Ordering.apply(WebApp.cloud, key: "cloudOrder") { $0.id }
+            let hidden = SidebarVisibility.hidden(in: .cloud)
+            let apps = all.filter { !hidden.contains($0.id) }
             ForEach(apps) { app in
-                webAppRow(app).tag(SidebarItem.cloud(app.id))
+                webAppRow(app, in: .cloud).tag(SidebarItem.cloud(app.id))
             }
-            .onMove { store.moveItems(apps.map(\.id), key: "cloudOrder", from: $0, to: $1) }
+            .onMove { store.moveItems(all.map(\.id), visible: apps.map(\.id), key: "cloudOrder", from: $0, to: $1) }
+            addButton(.cloud)
 
         case .browser:
-            let browsers = Ordering.apply(BrowserProfile.allCases, key: "browserOrder") { $0.rawValue }
+            let all = Ordering.apply(BrowserProfile.allCases, key: "browserOrder") { $0.rawValue }
+            let hidden = SidebarVisibility.hidden(in: .browser)
+            let browsers = all.filter { !hidden.contains($0.rawValue) }
             ForEach(browsers) { profile in
                 browserRow(profile).tag(SidebarItem.browser(profile.rawValue))
             }
-            .onMove { store.moveItems(browsers.map(\.rawValue), key: "browserOrder", from: $0, to: $1) }
+            .onMove { store.moveItems(all.map(\.rawValue), visible: browsers.map(\.rawValue), key: "browserOrder", from: $0, to: $1) }
 
         case .social:
-            let apps = Ordering.apply(WebApp.social, key: "socialOrder") { $0.id }
+            let all = Ordering.apply(WebApp.social, key: "socialOrder") { $0.id }
+            let hidden = SidebarVisibility.hidden(in: .social)
+            let apps = all.filter { !hidden.contains($0.id) }
             ForEach(apps) { app in
-                webAppRow(app).tag(SidebarItem.social(app.id))
+                webAppRow(app, in: .social).tag(SidebarItem.social(app.id))
             }
-            .onMove { store.moveItems(apps.map(\.id), key: "socialOrder", from: $0, to: $1) }
+            .onMove { store.moveItems(all.map(\.id), visible: apps.map(\.id), key: "socialOrder", from: $0, to: $1) }
+            addButton(.social)
         }
     }
 
@@ -221,9 +287,10 @@ struct ContentView: View {
             }
         }
         .padding(.vertical, 2)
+        .contextMenu { removeFromSidebarButton(profile.rawValue, in: .browser) }
     }
 
-    private func webAppRow(_ app: WebApp) -> some View {
+    private func webAppRow(_ app: WebApp, in section: SidebarSection) -> some View {
         HStack(spacing: 10) {
             WebAppIcon(app: app)
             Text(app.name)
@@ -243,6 +310,11 @@ struct ContentView: View {
             if app.id == "whatsapp" {
                 Divider()
                 Button("Show WhatsApp Archive") { WhatsAppArchive.shared.showInFinder() }
+            }
+            Divider()
+            removeFromSidebarButton(app.id, in: section)
+            if app.isCustom {
+                Button("Remove \(app.name)") { store.removeWebApp(id: app.id) }
             }
         }
     }
@@ -280,8 +352,9 @@ struct ContentView: View {
             if pool.loadedIDs.contains(service.id) {
                 Button("Unload \(service.name)") { pool.unload(service.id) }
             }
+            Divider()
+            removeFromSidebarButton(service.id, in: .assistants)
             if service.isCustom {
-                Divider()
                 Button("Remove \(service.name)") { store.removeAssistant(id: service.id) }
             }
         }
@@ -414,6 +487,9 @@ struct ContentView: View {
                 Label("Reload", systemImage: "arrow.clockwise").labelStyle(.iconOnly)
             }
             .help("Reload")
+
+            SendToAIMenu(targetID: service.id)
+                .labelStyle(.iconOnly)
         }
     }
 
@@ -540,8 +616,47 @@ struct ExternalTabView: View {
 }
 
 
-/// "+ Add" under the assistants: any AI that works in a browser, by its address.
+/// What the add buttons at the end of a section create.
+enum AddKind: String, Identifiable {
+    case assistant, cloud, social
+    var id: String { rawValue }
+
+    var buttonTitle: LocalizedStringKey {
+        switch self {
+        case .assistant: return "Add IA"
+        case .cloud:     return "Add Drive"
+        case .social:    return "Add.."
+        }
+    }
+
+    var sheetTitle: LocalizedStringKey {
+        switch self {
+        case .assistant: return "Add an AI"
+        case .cloud:     return "Add a Drive"
+        case .social:    return "Add a Site"
+        }
+    }
+
+    var note: LocalizedStringKey {
+        switch self {
+        case .assistant: return "It opens in its own tab, like the other assistants, and can receive files."
+        case .cloud:     return "It opens in its own tab, like the other drives."
+        case .social:    return "It opens in its own tab, like the other sites."
+        }
+    }
+
+    var examples: (name: String, address: String) {
+        switch self {
+        case .assistant: return ("Perplexity", "https://www.perplexity.ai")
+        case .cloud:     return ("Box", "https://app.box.com")
+        case .social:    return ("Reddit", "https://www.reddit.com")
+        }
+    }
+}
+
+/// "Add IA", "Add Drive" and "Add..": any site that works in a browser, by its address.
 struct AddAssistantSheet: View {
+    var kind: AddKind = .assistant
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var address = ""
@@ -550,13 +665,13 @@ struct AddAssistantSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Add an AI")
+            Text(kind.sheetTitle)
                 .font(.headline)
             Form {
-                TextField("Name", text: $name, prompt: Text("Perplexity"))
-                TextField("Address", text: $address, prompt: Text("https://www.perplexity.ai"))
+                TextField("Name", text: $name, prompt: Text(kind.examples.name))
+                TextField("Address", text: $address, prompt: Text(kind.examples.address))
             }
-            Text("It opens in its own tab, like the other assistants, and can receive files.")
+            Text(kind.note)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
@@ -565,8 +680,13 @@ struct AddAssistantSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Button("Add") {
                     guard let url else { return }
-                    let title = name.trimmingCharacters(in: .whitespaces)
-                    ServiceStore.shared.addAssistant(name: title.isEmpty ? (url.host ?? "AI") : title, url: url)
+                    let typed = name.trimmingCharacters(in: .whitespaces)
+                    let title = typed.isEmpty ? (url.host ?? "Site") : typed
+                    switch kind {
+                    case .assistant: ServiceStore.shared.addAssistant(name: title, url: url)
+                    case .cloud:     ServiceStore.shared.addWebApp(name: title, url: url, kind: .cloud)
+                    case .social:    ServiceStore.shared.addWebApp(name: title, url: url, kind: .social)
+                    }
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)

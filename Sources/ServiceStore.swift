@@ -50,6 +50,18 @@ final class ServiceStore: ObservableObject {
         orderRevision += 1
     }
 
+    /// Moves items of a section that has some items removed from the sidebar.
+    /// `visible` is what the sidebar shows; removed items keep their place in `ids`.
+    func moveItems(_ ids: [String], visible: [String], key: String, from offsets: IndexSet, to destination: Int) {
+        var moved = visible
+        moved.move(fromOffsets: offsets, toOffset: destination)
+        let shown = Set(visible)
+        var next = moved.makeIterator()
+        let full = ids.map { shown.contains($0) ? (next.next() ?? $0) : $0 }
+        UserDefaults.standard.set(full, forKey: key)
+        orderRevision += 1
+    }
+
     // MARK: Assistants added by the user
 
     func addAssistant(name: String, url: URL) {
@@ -63,6 +75,23 @@ final class ServiceStore: ObservableObject {
         CustomAssistants.remove(id: id)
         orderRevision += 1
         if activeServiceID == id { selection = .assistant(AIService.builtIn[0].id) }
+    }
+
+    // MARK: Drives and sites added by the user
+
+    func addWebApp(name: String, url: URL, kind: CustomWebApps.Kind) {
+        let app = CustomWebApps.add(name: name, url: url, kind: kind)
+        orderRevision += 1
+        selection = kind == .cloud ? .cloud(app.id) : .social(app.id)
+    }
+
+    func removeWebApp(id: String) {
+        WebViewPool.shared.unload(id)
+        CustomWebApps.remove(id: id)
+        orderRevision += 1
+        if selection == .cloud(id) || selection == .social(id) {
+            selection = .assistant(AIService.builtIn[0].id)
+        }
     }
 
     /// Extra folders the user added to Locations.
@@ -265,9 +294,70 @@ final class ServiceStore: ObservableObject {
         panel.allowsMultipleSelection = false
         panel.prompt = L("Add")
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        if isHidden(url.path, in: .locations) {
+            // A removed default folder (Desktop, Home…) comes back in its old place.
+            setHidden(false, id: url.path, in: .locations)
+            selection = .location(url.path)
+            return
+        }
         guard !allLocations.contains(where: { $0.path == url.path }) else { return }
         customLocations.append(LocationItem(name: url.lastPathComponent, path: url.path, symbol: "folder"))
         selection = .location(url.path)
+    }
+
+    // MARK: Removing items from the sidebar and putting them back
+
+    /// Every item a section can show, in sidebar order, removed ones included.
+    func entries(in section: SidebarSection) -> [SidebarEntry] {
+        switch section {
+        case .assistants:
+            return AIService.all.map { SidebarEntry(id: $0.id, name: $0.name) }
+        case .pin:
+            return []
+        case .locations:
+            return Ordering.apply(allLocations, key: "filesOrder") { $0.path }
+                .map { SidebarEntry(id: $0.path, name: $0.name) }
+        case .cloud:
+            return Ordering.apply(WebApp.cloud, key: "cloudOrder") { $0.id }
+                .map { SidebarEntry(id: $0.id, name: $0.name) }
+        case .browser:
+            return Ordering.apply(BrowserProfile.allCases, key: "browserOrder") { $0.rawValue }
+                .map { SidebarEntry(id: $0.rawValue, name: $0.name) }
+        case .social:
+            return Ordering.apply(WebApp.social, key: "socialOrder") { $0.id }
+                .map { SidebarEntry(id: $0.id, name: $0.name) }
+        }
+    }
+
+    func hiddenEntries(in section: SidebarSection) -> [SidebarEntry] {
+        let hidden = SidebarVisibility.hidden(in: section)
+        return entries(in: section).filter { hidden.contains($0.id) }
+    }
+
+    func isHidden(_ id: String, in section: SidebarSection) -> Bool {
+        SidebarVisibility.hidden(in: section).contains(id)
+    }
+
+    func setHidden(_ hide: Bool, id: String, in section: SidebarSection) {
+        var hidden = SidebarVisibility.hidden(in: section)
+        if hide { hidden.insert(id) } else { hidden.remove(id) }
+        SidebarVisibility.setHidden(hidden, in: section)
+        orderRevision += 1
+        if hide, selectionIs(id, in: section) {
+            let firstAssistant = AIService.all.first { !isHidden($0.id, in: .assistants) }
+            selection = firstAssistant.map { .assistant($0.id) }
+        }
+    }
+
+    private func selectionIs(_ id: String, in section: SidebarSection) -> Bool {
+        switch (section, selection) {
+        case (.assistants, .assistant(let s)): return s == id
+        case (.locations, .location(let s)):   return s == id
+        case (.cloud, .cloud(let s)):          return s == id
+        case (.browser, .browser(let s)):      return s == id
+        case (.social, .social(let s)):        return s == id
+        default:                               return false
+        }
     }
 
     func removeLocation(path: String) {
@@ -311,6 +401,17 @@ final class ServiceStore: ObservableObject {
 
     func moveSections(from offsets: IndexSet, to destination: Int) {
         sectionOrder.move(fromOffsets: offsets, toOffset: destination)
+    }
+
+    /// Dropping one section header on another puts it in that section's place.
+    func moveSection(_ section: SidebarSection, to target: SidebarSection) {
+        guard section != target,
+              let from = sectionOrder.firstIndex(of: section),
+              let to = sectionOrder.firstIndex(of: target) else { return }
+        var order = sectionOrder
+        order.remove(at: from)
+        order.insert(section, at: to)
+        sectionOrder = order
     }
 
     func moveSection(_ section: SidebarSection, by delta: Int) {

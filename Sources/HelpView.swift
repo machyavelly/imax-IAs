@@ -91,11 +91,12 @@ struct HelpView: View {
             title: "Sending pages and downloads",
             icon: "paperplane",
             body: [
-                "The Share button (the square with an arrow) in the Browser, Clouds and Social toolbars sends what you're looking at to an assistant.",
+                "The Share button (the square with an arrow) in the toolbar of every web tab — assistants, Browser, Clouds and Social — sends what you're looking at to an assistant.",
                 "Send Link types the page's title and address into the assistant's message box, unsent, so you can add your question.",
-                "Send Page Text attaches the page's readable text as a .txt file — the way to share a signed-in page, a private document or a post the assistant can't open by itself.",
+                "Send Page Text types the text you selected into the message box of a new chat, unsent. With nothing selected, it attaches the page's readable text as a .txt file — the way to share a signed-in page, a private document or a post the assistant can't open by itself.",
+                "Send Selected Text — in the Share button, in the right-click menu and in the menu bar under View — types only the text you selected, in any tab, into the message box of a new chat, unsent. Right-click › Send to AI on a photo, video or file link also works in every tab.",
                 "Downloads work in every tab — assistants, Safari, Chrome, Clouds and Social — and land in your Downloads folder, including Download Image and Download Linked File in the right-click menu. In Clouds and Social a bar at the bottom then offers the file to each assistant with one click; the paper plane lists the last five.",
-                "In WhatsApp, Instagram, X and Gmail, right-click a photo or video and choose Send to AI to hand it straight to an assistant, or Quick Look to view it. In Instagram and X, Download to Mac saves it to your Downloads folder. Documents someone sent you open in Quick Look when you click them, and the Share button in those tabs lists them to send on. Social tabs send files only — not links or page text.",
+                "In WhatsApp, Instagram, X and Gmail, right-click a photo or video and choose Send to AI to hand it straight to an assistant, or Quick Look to view it. In Instagram and X, Download to Mac saves it to your Downloads folder. Documents someone sent you open in Quick Look when you click them, and the Share button in those tabs lists them to send on. Social tabs send files and selected text — not links or page text.",
                 "Every file goes into a new chat of the assistant you pick, never into the conversation that was open.",
                 "Every send waits for the assistant to finish loading, then confirms the attachment; a notice at the bottom of the window says how it went."
             ]

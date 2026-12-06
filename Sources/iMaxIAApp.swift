@@ -121,6 +121,14 @@ struct iMaxIAApp: App {
                     }
                 }
 
+                Menu("Send Selected Text to") {
+                    ForEach(AIService.all) { service in
+                        Button(service.name) {
+                            PageSharing.sendSelection(from: PageSharing.currentTargetID, to: service)
+                        }
+                    }
+                }
+
                 Divider()
                 Button("Fill Saved Password") {
                     if let id = store.activeFillTargetID {

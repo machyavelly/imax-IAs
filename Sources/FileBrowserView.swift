@@ -266,7 +266,7 @@ struct FileBrowserView: View {
             statusBar
             pathBar
         }
-        .navigationTitle(browser.current.path == "/" ? L("Computer") : browser.current.lastPathComponent)
+        .navigationTitle(Self.displayName(browser.current.path == "/" ? "/" : browser.current.lastPathComponent))
         .toolbar(id: "files-toolbar") { toolbarItems }
         .background {
             Button("") { browser.goUp() }
@@ -424,6 +424,15 @@ struct FileBrowserView: View {
         .padding(.vertical, 7)
     }
 
+    /// The names the Finder shows for folders whose real name is technical.
+    static func displayName(_ part: String) -> String {
+        switch part {
+        case "/":                   return L("Computer")
+        case "com~apple~CloudDocs": return "iCloud Drive"
+        default:                    return part
+        }
+    }
+
     /// The Finder's path bar: every folder on the way here, clickable.
     private var pathBar: some View {
         let parts = browser.current.pathComponents
@@ -438,7 +447,7 @@ struct FileBrowserView: View {
                         HStack(spacing: 4) {
                             Image(nsImage: EntryThumbnail.icon(for: url, size: 14))
                                 .resizable().frame(width: 14, height: 14)
-                            Text(part == "/" ? L("Computer") : part)
+                            Text(Self.displayName(part))
                         }
                     }
                     .buttonStyle(.plain)

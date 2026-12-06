@@ -40,7 +40,13 @@ struct WebApp: Identifiable, Hashable {
                       : nil)
     }
 
-    static let cloud: [WebApp] = [
+    /// Drives and sites the user added with "Add Drive" or "Add..", after the built-in ones.
+    static var cloud: [WebApp] { builtInCloud + CustomWebApps.load(.cloud) }
+    static var social: [WebApp] { builtInSocial + CustomWebApps.load(.social) }
+
+    var isCustom: Bool { id.hasPrefix(CustomWebApps.prefix) }
+
+    static let builtInCloud: [WebApp] = [
         WebApp(id: "gdrive", name: "Google Drive", symbol: "externaldrive.badge.icloud",
                url: URL(string: "https://drive.google.com/drive/my-drive")!,
                hosts: ["google.com", "googleusercontent.com", "gstatic.com"]),
@@ -59,7 +65,7 @@ struct WebApp: Identifiable, Hashable {
                hosts: ["dropbox.com", "dropboxstatic.com"])
     ]
 
-    static let social: [WebApp] = [
+    static let builtInSocial: [WebApp] = [
         WebApp(id: "whatsapp", name: "WhatsApp", symbol: "message",
                url: URL(string: "https://web.whatsapp.com/")!,
                hosts: ["whatsapp.com", "whatsapp.net"]),
@@ -71,7 +77,11 @@ struct WebApp: Identifiable, Hashable {
                hosts: ["x.com", "twitter.com", "twimg.com"]),
         WebApp(id: "gmail", name: "Gmail", symbol: "envelope",
                url: URL(string: "https://mail.google.com/mail/u/0/")!,
-               hosts: ["mail.google.com", "google.com", "googleusercontent.com", "gstatic.com"])
+               hosts: ["mail.google.com", "google.com", "googleusercontent.com", "gstatic.com"]),
+        WebApp(id: "applemusic", name: "Music", symbol: "music.note",
+               url: URL(string: "https://music.apple.com/")!,
+               hosts: ["music.apple.com", "apple.com", "mzstatic.com", "itunes.apple.com",
+                       "apple.news", "icloud.com"])
     ]
 
     static func find(_ id: String) -> WebApp? {
@@ -128,5 +138,51 @@ enum BrowserTab {
             return URL(string: trimmed)
         }
         return URL(string: "https://" + trimmed)
+    }
+}
+
+/// Cloud drives and social sites the user added by address, kept in the preferences.
+enum CustomWebApps {
+    enum Kind: String { case cloud, social }
+
+    static let prefix = "customweb-"
+
+    private static func key(_ kind: Kind) -> String { "custom.\(kind.rawValue)" }
+
+    static func load(_ kind: Kind) -> [WebApp] {
+        let saved = UserDefaults.standard.array(forKey: key(kind)) as? [[String: String]] ?? []
+        return saved.compactMap { item in
+            guard let id = item["id"], let name = item["name"],
+                  let link = item["url"], let url = URL(string: link) else { return nil }
+            return make(id: id, name: name, url: url, kind: kind)
+        }
+    }
+
+    static func make(id: String, name: String, url: URL, kind: Kind) -> WebApp {
+        let host = (url.host ?? "").lowercased()
+        let bare = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        let parts = bare.split(separator: ".")
+        let domain = parts.count >= 2 ? parts.suffix(2).joined(separator: ".") : bare
+        return WebApp(id: id, name: name,
+                      symbol: kind == .cloud ? "externaldrive" : "globe",
+                      url: url,
+                      hosts: Array(Set([bare, domain].filter { !$0.isEmpty })))
+    }
+
+    @discardableResult
+    static func add(name: String, url: URL, kind: Kind) -> WebApp {
+        var saved = UserDefaults.standard.array(forKey: key(kind)) as? [[String: String]] ?? []
+        let id = prefix + UUID().uuidString.prefix(8).lowercased()
+        saved.append(["id": id, "name": name, "url": url.absoluteString])
+        UserDefaults.standard.set(saved, forKey: key(kind))
+        return make(id: id, name: name, url: url, kind: kind)
+    }
+
+    static func remove(id: String) {
+        for kind in [Kind.cloud, .social] {
+            var saved = UserDefaults.standard.array(forKey: key(kind)) as? [[String: String]] ?? []
+            saved.removeAll { $0["id"] == id }
+            UserDefaults.standard.set(saved, forKey: key(kind))
+        }
     }
 }

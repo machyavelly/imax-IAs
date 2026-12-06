@@ -32,14 +32,81 @@ enum PageSharing {
         ServiceStore.shared.send(text: "\(page.title)\n\(page.url.absoluteString)", to: service)
     }
 
-    /// The readable text of the page, attached as a .txt file. Useful when the
-    /// assistant can't open the address itself — a signed-in page, a private
-    /// document, a chat.
+    /// The text selected in the page — in the page itself, a text field or a
+    /// frame of the same site. Empty when nothing is selected.
+    private static let selectionScript = """
+    (function () {
+      function pick(doc) {
+        var a = doc.activeElement;
+        if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') &&
+            typeof a.selectionStart === 'number' && a.selectionEnd > a.selectionStart) {
+          return a.value.substring(a.selectionStart, a.selectionEnd);
+        }
+        var s = doc.getSelection ? doc.getSelection() : null;
+        var text = s ? s.toString() : '';
+        if (text.trim()) { return text; }
+        var frames = doc.querySelectorAll('iframe, frame');
+        for (var i = 0; i < frames.length; i++) {
+          try {
+            var inner = frames[i].contentDocument;
+            if (inner) { var t = pick(inner); if (t.trim()) { return t; } }
+          } catch (e) {}
+        }
+        return '';
+      }
+      return pick(document);
+    })()
+    """
+
+    /// The page on screen now, in any section: an assistant, a pinned chat,
+    /// a cloud, a social site or the current browser tab.
+    static var currentTargetID: String? {
+        let store = ServiceStore.shared
+        if case .browser = store.selection { return BrowserTabs.shared.current?.targetID }
+        return store.activeFillTargetID
+    }
+
+    /// Only the selected text, typed into the message box of a new chat, unsent.
+    static func sendSelection(from targetID: String?, to service: AIService) {
+        guard let targetID, let webView = WebViewPool.shared.existingWebView(for: targetID) else {
+            ServiceStore.shared.notify(L("Open a page first."))
+            return
+        }
+        sendSelection(in: webView, to: service)
+    }
+
+    static func sendSelection(in webView: WKWebView, to service: AIService) {
+        webView.evaluateJavaScript(selectionScript) { result, _ in
+            let selected = (result as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if selected.isEmpty {
+                ServiceStore.shared.notify(L("Select some text first."))
+            } else {
+                ServiceStore.shared.send(text: selected, to: service)
+            }
+        }
+    }
+
+    /// The selected text, typed into the message box of a new chat, unsent.
+    /// With nothing selected, the readable text of the whole page, attached as
+    /// a .txt file — useful when the assistant can't open the address itself:
+    /// a signed-in page, a private document, a chat.
     static func sendText(from targetID: String, to service: AIService) {
         guard let page = page(targetID) else {
             ServiceStore.shared.notify(L("Open a page first."))
             return
         }
+        page.webView.evaluateJavaScript(selectionScript) { result, _ in
+            let selected = (result as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if selected.isEmpty {
+                sendWholePage(page, to: service)
+            } else {
+                ServiceStore.shared.send(text: selected, to: service)
+            }
+        }
+    }
+
+    private static func sendWholePage(_ page: (url: URL, title: String, webView: WKWebView),
+                                      to service: AIService) {
         ServiceStore.shared.notify(L("Reading the page…"))
         let script = "document.body ? document.body.innerText : ''"
         page.webView.evaluateJavaScript(script) { result, _ in
@@ -79,6 +146,11 @@ struct SendToAIMenu: View {
 
     var body: some View {
         Menu {
+            Menu("Send Selected Text") {
+                ForEach(AIService.all) { service in
+                    Button(service.name) { PageSharing.sendSelection(from: targetID, to: service) }
+                }
+            }
             if sharesPage {
                 Menu("Send Link") {
                     ForEach(AIService.all) { service in
@@ -119,11 +191,12 @@ struct SendToAIMenu: View {
             let files = pool.recentDownloads[targetID] ?? []
             if files.isEmpty {
                 if !sharesPage {
+                    Divider()
                     Text("Right-click a photo, video or file to send it,")
                     Text("or download one — it will show up here.")
                 }
             } else {
-                if sharesPage { Divider() }
+                Divider()
                 ForEach(files, id: \.self) { file in
                     Menu(L("Send “%@”", file.lastPathComponent)) {
                         ForEach(AIService.all) { service in

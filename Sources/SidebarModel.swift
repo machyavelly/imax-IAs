@@ -156,7 +156,7 @@ struct LocationItem: Identifiable, Hashable {
         ]
         let iCloud = home + "/Library/Mobile Documents/com~apple~CloudDocs"
         if FileManager.default.fileExists(atPath: iCloud) {
-            items.append(LocationItem(name: "iCloud Drive", path: iCloud, symbol: "icloud"))
+            items.append(LocationItem(name: "iCloud", path: iCloud, symbol: "icloud"))
         }
         let candidates: [(String, String, String)] = [
             (L("Home"), home, "house"),
@@ -169,5 +169,27 @@ struct LocationItem: Identifiable, Hashable {
             .filter { FileManager.default.fileExists(atPath: $0.1) }
             .map { LocationItem(name: $0.0, path: $0.1, symbol: $0.2) }
         return items
+    }
+}
+
+// MARK: - Items removed from the sidebar
+
+/// One item of a sidebar section, for the lists that put removed items back.
+struct SidebarEntry: Identifiable, Hashable {
+    let id: String
+    let name: String
+}
+
+/// Items the user removed from the sidebar, per section. Removing only hides the
+/// item: it can be put back from the section's right-click menu or Settings › Sidebar.
+enum SidebarVisibility {
+    private static func key(_ section: SidebarSection) -> String { "hiddenItems.\(section.rawValue)" }
+
+    static func hidden(in section: SidebarSection) -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key(section)) ?? [])
+    }
+
+    static func setHidden(_ ids: Set<String>, in section: SidebarSection) {
+        UserDefaults.standard.set(ids.sorted(), forKey: key(section))
     }
 }

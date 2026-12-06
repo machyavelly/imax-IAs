@@ -96,7 +96,12 @@ enum WhatsAppExtras {
         '#app ::-webkit-scrollbar-thumb{background:rgba(134,150,160,.35)!important;border-radius:3px!important;border:none!important}' +
         '#app ::-webkit-scrollbar-corner{background:transparent!important}' +
         '[data-imax-rail]{order:99!important;border-right:none!important;border-inline-end:none!important;' +
-        'border-left:1px solid rgba(134,150,160,.18)!important}';
+        'border-left:1px solid rgba(134,150,160,.18)!important}' +
+        '[data-imax-shift]{left:0!important;border-left:none!important}' +
+        '[data-imax-layer]>:last-child{margin-right:var(--imax-rail,64px)!important}' +
+        '[data-imax-nomargin]{margin-left:0!important;border-left:none!important}' +
+        '#app [data-imax-list] ::-webkit-scrollbar,#app [data-imax-list]::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}' +
+        '#app [data-imax-list] *{scrollbar-width:none!important}';
       (document.head || document.documentElement).appendChild(css);
 
       function findRail() {
@@ -114,26 +119,47 @@ enum WhatsAppExtras {
         return null;
       }
 
-      // Panels such as Calls or Status are placed by WhatsApp one rail-width from
-      // the left. With the rail on the right they must start at the left edge.
+      // WhatsApp keeps room for the rail at the left: panels one rail-width from
+      // the left, and full-width layers (where Calls, Status, Channels... open)
+      // whose first column has a rail-width margin. That margin left a gray
+      // line through the chat list, and the layers covered the rail.
       function fixPanels(rail) {
         var row = rail.parentElement;
         var width = rail.getBoundingClientRect().width;
-        var left = row.getBoundingClientRect().left;
-        var height = row.getBoundingClientRect().height;
+        var box = row.getBoundingClientRect();
+        row.style.setProperty('--imax-rail', width + 'px');
+        // The chat list: its scroll bar is hidden, scrolling still works.
+        for (var k = 0; k < row.children.length; k++) {
+          var col = row.children[k];
+          if (col === rail || col.hasAttribute('data-imax-list')) { continue; }
+          var cr = col.getBoundingClientRect(), cp = getComputedStyle(col).position;
+          if ((cp === 'relative' || cp === 'static') && Math.abs(cr.left - box.left) <= 4 &&
+              cr.width >= 200 && cr.width < box.width * 0.6 && cr.height >= box.height * 0.5) {
+            col.setAttribute('data-imax-list', '1');
+            once('list', 'rail: hid the scroll bar of the chat list');
+          }
+        }
         var nodes = row.querySelectorAll(':scope > *, :scope > * > *, :scope > * > * > *');
         for (var i = 0; i < nodes.length; i++) {
           var el = nodes[i];
           if (el === rail || rail.contains(el)) { continue; }
-          var cs = getComputedStyle(el);
-          if (cs.position !== 'absolute' && cs.position !== 'fixed') { continue; }
           var r = el.getBoundingClientRect();
-          if (r.width < 150 || r.height < height * 0.5) { continue; }
-          if (Math.abs((r.left - left) - width) <= 4) {
-            var now = parseFloat(cs.left);
-            el.style.setProperty('left', (isNaN(now) ? 0 : now - width) + 'px', 'important');
-            el.style.setProperty('border-left', 'none', 'important');
-            once('panel', 'rail: moved a panel back to the left edge');
+          if (r.width < 150 || r.height < box.height * 0.5) { continue; }
+          var cs = getComputedStyle(el);
+          var offset = r.left - box.left;
+          if (cs.position === 'absolute' || cs.position === 'fixed') {
+            if (el.hasAttribute('data-imax-shift') || el.hasAttribute('data-imax-layer')) { continue; }
+            if (Math.abs(offset - width) <= 4 && r.width <= box.width - width + 4) {
+              el.setAttribute('data-imax-shift', '1');
+              once('shift', 'rail: moved a panel to the left edge');
+            } else if (Math.abs(offset) <= 4 && Math.abs(r.width - box.width) <= 4) {
+              el.setAttribute('data-imax-layer', '1');
+              once('layer', 'rail: kept a full-width layer clear of the rail');
+            }
+          } else if (!el.hasAttribute('data-imax-nomargin') &&
+                     Math.abs(parseFloat(cs.marginLeft) - width) <= 4) {
+            el.setAttribute('data-imax-nomargin', '1');
+            once('margin', 'rail: removed the rail-width margin of a panel');
           }
         }
       }

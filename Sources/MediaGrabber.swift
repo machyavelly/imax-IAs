@@ -3,8 +3,8 @@ import UniformTypeIdentifiers
 import WebKit
 
 /// The web view every tab uses. It makes the right-click menu's download
-/// items actually save, and in Social tabs adds "Send to AI" for the photo,
-/// video or file under the pointer.
+/// items actually save, adds "Send to AI" for the photo, video or file under
+/// the pointer, and "Send Selected Text to" when text is selected.
 final class IMaxWebView: WKWebView {
 
     var sendsMediaToAI = false
@@ -21,6 +21,25 @@ final class IMaxWebView: WKWebView {
                             y: (isFlipped ? local.y : bounds.height - local.y) / scale)
 
         let ids = menu.items.map { $0.identifier?.rawValue ?? "" }
+
+        // Text is selected: offer to send it, in every tab of the app.
+        let hasSelection = ids.contains {
+            $0 == "WKMenuItemIdentifierCopy" || $0.contains("LookUp") || $0.contains("SearchWeb")
+        }
+        if hasSelection {
+            let send = NSMenuItem(title: L("Send Selected Text to"), action: nil, keyEquivalent: "")
+            let choices = NSMenu()
+            for service in AIService.all {
+                let item = NSMenuItem(title: service.name, action: #selector(sendSelectedText(_:)), keyEquivalent: "")
+                item.target = self
+                item.representedObject = service.id
+                choices.addItem(item)
+            }
+            send.submenu = choices
+            menu.insertItem(send, at: 0)
+            menu.insertItem(.separator(), at: 1)
+        }
+
         let onMedia = ids.contains { $0.contains("Image") || $0.contains("Media") || $0.contains("Video") }
         let onLink = ids.contains { $0.contains("Link") }
         guard onMedia || onLink || mediaEverywhere else { return }
@@ -61,6 +80,12 @@ final class IMaxWebView: WKWebView {
         send.submenu = choices
         menu.insertItem(send, at: 0)
         menu.insertItem(.separator(), at: 2)
+    }
+
+    @objc private func sendSelectedText(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String,
+              let service = AIService.service(id: id) else { return }
+        PageSharing.sendSelection(in: self, to: service)
     }
 
     @objc private func quickLook(_ sender: NSMenuItem) {

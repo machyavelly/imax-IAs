@@ -212,7 +212,7 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
 
         let view = IMaxWebView(frame: .zero,
                                configuration: makeConfiguration(ua: uaPreset(for: target), targetID: target.id))
-        view.sendsMediaToAI = target.sendsMediaToAI
+        view.sendsMediaToAI = true   // Send to AI in every tab: assistants, clouds, browser, social.
         view.mediaEverywhere = target.mediaEverywhere
         view.customUserAgent = uaPreset(for: target).value
         view.allowsBackForwardNavigationGestures = true
