@@ -60,11 +60,9 @@ private struct PDFViewerContent: View {
     let document: PDFDocument
 
     var body: some View {
-        VStack(spacing: 0) {
-            PDFKitView(document: document)
-            FileActionBar(file: url, onClose: nil)
-        }
-        .frame(minWidth: 480, minHeight: 420)
+        PDFKitView(document: document)
+            .overlay(alignment: .bottom) { FileActionBar(file: url, onClose: nil) }
+            .frame(minWidth: 480, minHeight: 420)
     }
 }
 
@@ -86,15 +84,14 @@ struct PDFKitView: NSViewRepresentable {
     }
 }
 
-/// The bar under a file — after a download, under the file selected in
-/// Files, and under a PDF: its name, one click to each assistant, a
-/// preview and the Finder.
+/// The floating panel for a file — after a download, for the file selected in
+/// Files, and over a PDF: its name, one click to each assistant, a preview and
+/// the Finder. Small, translucent and centred at the bottom of the window, the
+/// same everywhere in the app.
 struct FileActionBar: View {
     let file: URL
     var subtitle: String? = nil
     var showsPreview = false
-    /// The Files window uses the system's gray bar instead of the blue one.
-    var gray = false
     var onClose: (() -> Void)?
 
     private var sizeText: String {
@@ -103,77 +100,106 @@ struct FileActionBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 10) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: file.path))
                 .resizable()
-                .frame(width: 34, height: 34)
+                .frame(width: 26, height: 26)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(file.lastPathComponent)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text(subtitle ?? sizeText)
-                    .font(.caption)
+                    .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
+            .frame(maxWidth: 220, alignment: .leading)
+            .help(file.lastPathComponent)
 
-            Spacer(minLength: 12)
+            PanelDivider()
 
-            Text("Send to")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            ForEach(Array(AIService.all.enumerated()), id: \.element.id) { index, service in
-                Button {
-                    ServiceStore.shared.send(file: file, to: service)
+            HStack(spacing: 2) {
+                ForEach(Array(AIService.all.enumerated()), id: \.element.id) { index, service in
+                    PanelButton(help: index < 9 ? L("Send to %@ (⌃%lld in Files)", service.name, index + 1)
+                                                : L("Send to %@", service.name)) {
+                        ServiceStore.shared.send(file: file, to: service)
+                    } label: {
+                        ServiceIcon(service: service, size: 18)
+                    }
+                }
+            }
+
+            PanelDivider()
+
+            HStack(spacing: 2) {
+                if showsPreview {
+                    PanelButton(help: L("Preview")) { FilePreview.show(file) } label: {
+                        Image(systemName: "eye")
+                    }
+                }
+                PanelButton(help: L("Show in Finder")) {
+                    NSWorkspace.shared.activateFileViewerSelecting([file])
                 } label: {
-                    ServiceIcon(service: service, size: 22)
-                        .padding(6)
-                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
+                    Image(systemName: "folder")
                 }
-                .buttonStyle(.plain)
-                .help(index < 9 ? L("Send to %@ (⌃%lld in Files)", service.name, index + 1) : L("Send to %@", service.name))
-            }
-
-            Divider().frame(height: 26)
-
-            if showsPreview {
-                Button { FilePreview.show(file) } label: {
-                    Label("Preview", systemImage: "eye")
+                if let onClose {
+                    PanelButton(help: L("Hide this bar")) { onClose() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .keyboardShortcut(.cancelAction)
                 }
-                .controlSize(.large)
-            }
-            Button("Show in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([file])
-            }
-            .controlSize(.large)
-
-            if let onClose {
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .semibold))
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                .help("Hide this bar")
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .frame(minHeight: 60)
-        .background {
-            if gray {
-                Rectangle().fill(.bar)
-            } else {
-                Color.accentColor.opacity(0.10)
-            }
+        .padding(.leading, 10)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+        )
+        .shadow(color: .black.opacity(0.18), radius: 14, y: 5)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 14)
+    }
+}
+
+extension FileActionBar {
+    /// How the panel comes and goes: up from the bottom edge, fading.
+    static let transition = AnyTransition.move(edge: .bottom).combined(with: .opacity)
+}
+
+private struct PanelDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.12))
+            .frame(width: 1, height: 20)
+    }
+}
+
+/// An icon-only button in the floating panel, highlighted under the pointer.
+private struct PanelButton<Label: View>: View {
+    let help: String
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            label()
+                .font(.system(size: 13))
+                .frame(width: 28, height: 28)
+                .background(Color.primary.opacity(hovering ? 0.10 : 0),
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .contentShape(Rectangle())
         }
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(gray ? Color(nsColor: .separatorColor) : Color.accentColor.opacity(0.35))
-                .frame(height: 1)
-        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
     }
 }
 
@@ -248,8 +274,9 @@ struct InlineFileView: View {
                 }
             }
             .background(Color(nsColor: .windowBackgroundColor))
-
-            FileActionBar(file: file, subtitle: nil, showsPreview: false, onClose: nil)
+            .overlay(alignment: .bottom) {
+                FileActionBar(file: file, subtitle: nil, showsPreview: false, onClose: nil)
+            }
         }
     }
 

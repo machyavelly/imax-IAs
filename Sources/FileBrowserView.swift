@@ -254,15 +254,18 @@ struct FileBrowserView: View {
                 Divider()
             }
             content
-            if let entry = selectedEntry, !entry.isDirectory, hiddenBarFor != entry.id {
-                FileActionBar(file: entry.resolved,
-                              subtitle: "\(entry.kindText) · \(entry.sizeText)",
-                              showsPreview: true, gray: true) {
-                    hiddenBarFor = entry.id
+                .overlay(alignment: .bottom) {
+                    if let entry = selectedEntry, !entry.isDirectory, hiddenBarFor != entry.id {
+                        FileActionBar(file: entry.resolved,
+                                      subtitle: "\(entry.kindText) · \(entry.sizeText)",
+                                      showsPreview: true) {
+                            hiddenBarFor = entry.id
+                        }
+                        .transition(FileActionBar.transition)
+                    }
                 }
-            } else {
-                Divider()
-            }
+                .animation(.easeOut(duration: 0.18), value: selectedEntry?.isDirectory == false && hiddenBarFor != selectedEntry?.id)
+            Divider()
             statusBar
             pathBar
         }

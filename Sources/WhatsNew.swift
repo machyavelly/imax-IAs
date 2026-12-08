@@ -25,6 +25,9 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
+        Release(version: "2.1.12", date: "2026-12-08", changes: [
+            (.design, "The file bar is now a small floating panel, translucent like macOS, centred at the bottom of the window: the file's name, one click to each assistant, Preview and Show in Finder. The same panel everywhere — Files, downloads in Clouds and Social, files opened in Social and the PDF viewer. Esc or ✕ hides it.")
+        ]),
         Release(version: "2.1.11", date: "2026-12-08", changes: [
             (.design, "Settings: Background and WhatsApp have their own tabs instead of sitting inside General."),
             (.design, "Settings › General › Memory: Pages kept loaded goes in steps of two, from 2 to 12.")

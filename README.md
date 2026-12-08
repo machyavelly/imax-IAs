@@ -119,14 +119,21 @@ English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), l
 
 Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
-## What's new in 2.1.11
+## What's new in 2.1.12
 
+- **Floating file panel**: the bar under a file is now a small translucent panel, the same in Files, downloads, Social and the PDF viewer.
 - **Settings**: Background and WhatsApp have their own tabs; Pages kept loaded goes from 2 to 12 in steps of two.
 - **Assistants stay alive in the background**: once opened, they are no longer unloaded or reloaded when you switch sections.
 - **Music keeps playing** when you switch to another tab or section; WhatsApp keeps playing voice messages too.
 
 <details>
 <summary><b>Release history</b></summary>
+
+### Version 2.1.12
+
+- **Floating file panel**: the file bar is now a small floating panel, translucent like macOS,
+  centred at the bottom of the window, the same everywhere: Files, downloads in Clouds and
+  Social, files opened in Social and the PDF viewer. Esc or ✕ hides it.
 
 ### Version 2.1.11
 
@@ -413,4 +420,4 @@ To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 
 ---
 
-<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.11</sub></p>
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.12</sub></p>

@@ -349,21 +349,24 @@ struct WebAppView: View {
     @State private var dismissedDownload: URL?
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                page
-                if let shown = pool.inlinePreview[app.id] {
-                    InlineFileView(file: shown) { pool.inlinePreview[app.id] = nil }
-                        .transition(.move(edge: .trailing))
-                }
+        ZStack {
+            page
+            if let shown = pool.inlinePreview[app.id] {
+                InlineFileView(file: shown) { pool.inlinePreview[app.id] = nil }
+                    .transition(.move(edge: .trailing))
             }
-            .animation(.easeOut(duration: 0.2), value: pool.inlinePreview[app.id])
+        }
+        .animation(.easeOut(duration: 0.2), value: pool.inlinePreview[app.id])
+        .overlay(alignment: .bottom) {
             if pool.inlinePreview[app.id] == nil, let file = pool.lastDownload[app.id], file != dismissedDownload {
                 FileActionBar(file: file, subtitle: L("Downloaded"), showsPreview: true) {
                     dismissedDownload = file
                 }
+                .transition(FileActionBar.transition)
             }
         }
+        .animation(.easeOut(duration: 0.18), value: pool.lastDownload[app.id])
+        .animation(.easeOut(duration: 0.18), value: dismissedDownload)
         .ignoresSafeArea(edges: .top)
     }
 
