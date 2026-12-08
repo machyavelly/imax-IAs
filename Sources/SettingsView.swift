@@ -137,6 +137,10 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                Text("Assistants and Music aren't counted: once opened, they keep running in the background, still playing, until you unload them.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Toggle("Unload tabs after they sit idle", isOn: $store.unloadIdleEnabled)
                 Picker("Idle time", selection: $store.idleMinutes) {

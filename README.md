@@ -119,13 +119,21 @@ English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), l
 
 Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
-## What's new in 2.1.9
+## What's new in 2.1.10
 
-- **Send Selected Text** in every tab: from the Share button, the right-click menu or View › Send Selected Text to. Only the selection goes into a new chat, unsent.
-- **Send to AI everywhere**: the Share button is in the assistants' toolbar too, and right-click › Send to AI on a photo, video or file link works in every tab.
+- **Assistants stay alive in the background**: once opened, they are no longer unloaded or reloaded when you switch sections.
+- **Music keeps playing** when you switch to another tab or section; WhatsApp keeps playing voice messages too.
 
 <details>
 <summary><b>Release history</b></summary>
+
+### Version 2.1.10
+
+- **Assistants stay alive**: switching sections no longer unloads or reloads an assistant you
+  opened; the page limit, the idle timer and memory pressure leave them alone. Unload one
+  yourself from its right-click menu.
+- **Music keeps playing** when you leave it, and stays loaded once opened.
+- **WhatsApp** keeps playing voice messages and videos when you leave it.
 
 ### Version 2.1.9
 
@@ -399,4 +407,4 @@ To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 
 ---
 
-<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.9</sub></p>
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.10</sub></p>

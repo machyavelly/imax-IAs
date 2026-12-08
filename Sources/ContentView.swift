@@ -8,9 +8,13 @@ struct WebViewContainer: NSViewRepresentable {
     func makeNSView(context: Context) -> WKWebView { webView }
     func updateNSView(_ nsView: WKWebView, context: Context) {}
 
-    /// A page that leaves the screen stops any audio or video it was playing.
+    /// A page that leaves the screen stops any audio or video it was playing —
+    /// except the tabs that stay alive in the background (assistants, Apple
+    /// Music, WhatsApp), which keep playing while you use the rest of the app.
     /// Off-screen pages are also throttled by WebKit itself.
     static func dismantleNSView(_ nsView: WKWebView, coordinator: ()) {
+        let pool = WebViewPool.shared
+        if let id = pool.targetID(of: nsView), pool.staysAlive(id) { return }
         nsView.pauseAllMediaPlayback(completionHandler: nil)
     }
 }

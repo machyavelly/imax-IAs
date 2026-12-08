@@ -350,6 +350,7 @@
 "Memory" = "Mémoire";
 "Pages kept loaded" = "Pages gardées chargées";
 "Each open site is its own WebKit process. Opening one more than this drops the one you used longest ago; it reloads, still signed in, when you come back." = "Chaque site ouvert est son propre processus WebKit. En ouvrir un de plus décharge celui utilisé il y a le plus longtemps ; il se recharge, toujours connecté, quand vous y revenez.";
+"Assistants and Music aren't counted: once opened, they keep running in the background, still playing, until you unload them." = "Les assistants et Music ne sont pas comptés : une fois ouverts, ils continuent de tourner en arrière-plan, sans couper la lecture, jusqu’à ce que vous les déchargiez.";
 "Unload tabs after they sit idle" = "Décharger les onglets inactifs";
 "Idle time" = "Délai d’inactivité";
 "2 minutes" = "2 minutes";

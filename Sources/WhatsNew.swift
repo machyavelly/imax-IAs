@@ -25,6 +25,11 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
+        Release(version: "2.1.10", date: "2026-12-08", changes: [
+            (.fixed, "Assistants you opened stay alive in the background: switching to another section no longer unloads or reloads them, and the page limit, the idle timer and memory pressure leave them alone. Unload one yourself from its right-click menu."),
+            (.fixed, "Music keeps playing when you switch to another tab or section, and stays loaded once opened."),
+            (.fixed, "WhatsApp keeps playing voice messages and videos when you leave it.")
+        ]),
         Release(version: "2.1.9", date: "2026-12-06", changes: [
             (.new, "Send Selected Text in every tab: in the Share button, in the right-click menu when text is selected, and in the menu bar (View › Send Selected Text to). It types only the selected text into a new chat, unsent."),
             (.new, "Send to AI everywhere: the Share button is now in the assistants' toolbar too, and right-click › Send to AI on a photo, video or file link works in every tab, not only Social.")

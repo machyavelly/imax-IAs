@@ -82,14 +82,26 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         }
     }
 
+    /// Tabs that, once opened, keep running in the background until you unload
+    /// them yourself: every assistant and Apple Music, plus the always-on tabs.
+    /// The page limit, the idle timer and memory pressure never unload them,
+    /// and leaving them doesn't pause what they are playing.
+    static let staysOpenOnceLoaded: Set<String> = ["applemusic"]
+
+    func staysAlive(_ id: String) -> Bool {
+        keepAlive.contains(id)
+            || WebViewPool.staysOpenOnceLoaded.contains(id)
+            || AIService.all.contains { $0.id == id }
+    }
+
     private var unloadableCount: Int {
-        views.keys.filter { !keepAlive.contains($0) }.count
+        views.keys.filter { !staysAlive($0) }.count
     }
 
     private func enforceLiveLimit(keeping id: String) {
         guard unloadableCount > liveLimit else { return }
         let oldestFirst = lastUsed
-            .filter { $0.key != id && !keepAlive.contains($0.key) }
+            .filter { $0.key != id && !staysAlive($0.key) }
             .sorted { $0.value < $1.value }
             .map(\.key)
         for candidate in oldestFirst where unloadableCount > liveLimit {
@@ -97,14 +109,17 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         }
     }
 
-    /// When macOS reports memory pressure, keep only the page in front.
+    /// When macOS reports memory pressure, keep only the page in front
+    /// (and the tabs that stay alive in the background).
     private func watchMemoryPressure() {
         let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical],
                                                              queue: .main)
         source.setEventHandler { [weak self] in
             guard let self else { return }
             let newest = self.lastUsed.max { $0.value < $1.value }?.key
-            self.unloadAll(except: newest)
+            for id in self.views.keys where id != newest && !self.staysAlive(id) {
+                self.unload(id)
+            }
         }
         source.resume()
         pressureSource = source
@@ -300,7 +315,7 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     var liveCount: Int { unloadableCount }
 
     func oldestLoaded(excluding id: String?) -> String? {
-        lastUsed.filter { $0.key != id && views[$0.key] != nil && !keepAlive.contains($0.key) }
+        lastUsed.filter { $0.key != id && views[$0.key] != nil && !staysAlive($0.key) }
             .min { $0.value < $1.value }?.key
     }
 
@@ -312,7 +327,7 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     func unloadIdle(minutes: Int, activeID: String?) {
         guard minutes > 0 else { return }
         let cutoff = Date().addingTimeInterval(-Double(minutes) * 60)
-        for (id, stamp) in lastUsed where id != activeID && stamp < cutoff && !keepAlive.contains(id) {
+        for (id, stamp) in lastUsed where id != activeID && stamp < cutoff && !staysAlive(id) {
             unload(id)
         }
     }
