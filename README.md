@@ -119,11 +119,13 @@ English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), l
 
 Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
-## What's new in 2.1.13
+## What's new in 2.1.14
+
+- **Files toolbar fixed**: it no longer goes blank after you pick another place in the sidebar.
 
 - **No more Keychain password prompt** for "iMax IA WebCrypto Master Key"; WhatsApp stays signed in.
 - **Files**: rename several files at once, Finder colour tags, folder sizes, ZIP and unZIP, image conversion (HEIC → JPG/PNG, resize), tabs and Recents.
-- **Ad Blocker**: EasyList, EasyPrivacy and AdGuard lists updated weekly, cookie notices rejected, Hide This Element, links without tracking and your own blocked sites.
+- **Ad Blocker**: EasyList, EasyPrivacy and AdGuard lists checked for updates daily, cookie notices rejected, Hide This Element, links without tracking and your own blocked sites.
 - **Floating file panel**: the bar under a file is now a small translucent panel, the same in Files, downloads, Social and the PDF viewer.
 - **Settings**: Background and WhatsApp have their own tabs; Pages kept loaded goes from 2 to 12 in steps of two.
 - **Assistants stay alive in the background**: once opened, they are no longer unloaded or reloaded when you switch sections.
@@ -131,6 +133,13 @@ Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
 <details>
 <summary><b>Release history</b></summary>
+
+### Version 2.1.14
+
+- **Files**: the toolbar no longer goes blank and stops responding after you pick another place
+  in the sidebar.
+- **Ad Blocker**: the filter lists are checked for updates the first time you open the app each
+  day.
 
 ### Version 2.1.13
 
@@ -434,4 +443,4 @@ To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 
 ---
 
-<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.13</sub></p>
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.14</sub></p>

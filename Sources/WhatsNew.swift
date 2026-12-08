@@ -25,6 +25,10 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
+        Release(version: "2.1.14", date: "2026-12-08", changes: [
+            (.fixed, "Files: the toolbar no longer goes blank and stops responding after you pick another place in the sidebar."),
+            (.design, "Ad Blocker: the filter lists are checked for updates the first time you open the app each day, instead of once a week.")
+        ]),
         Release(version: "2.1.13", date: "2026-12-08", changes: [
             (.fixed, "The Keychain no longer asks for your password for \"iMax IA WebCrypto Master Key\": the app keeps that key in its own Keychain item, which it reads without asking. WhatsApp stays signed in."),
             (.new, "Files: Rename Files renames several files at once — replace text, add text, number them or change their case, with a preview."),

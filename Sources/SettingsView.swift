@@ -225,7 +225,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Filter lists")
                 } footer: {
-                    Text("Downloaded from their makers and updated once a week.")
+                    Text("Downloaded from their makers and checked for updates the first time you open the app each day.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
 

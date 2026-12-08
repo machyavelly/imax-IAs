@@ -416,16 +416,12 @@ struct ContentView: View {
             }
 
         case .location(let path):
-            if path == RecentFiles.path {
-                FileBrowserView(title: L("Recents"),
-                                start: FileManager.default.homeDirectoryForCurrentUser,
-                                recents: true)
-                    .id(path)
-            } else {
-                FileBrowserView(title: (path as NSString).lastPathComponent,
-                                start: URL(fileURLWithPath: path))
-                    .id(path)
-            }
+            // One Files view for every place: replacing it would empty the toolbar.
+            let isRecents = path == RecentFiles.path
+            FileBrowserView(title: isRecents ? L("Recents") : (path as NSString).lastPathComponent,
+                            start: isRecents ? FileManager.default.homeDirectoryForCurrentUser
+                                             : URL(fileURLWithPath: path),
+                            recents: isRecents)
 
         case .cloud(let id), .social(let id):
             if let app = WebApp.find(id) {

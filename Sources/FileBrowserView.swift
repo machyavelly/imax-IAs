@@ -245,6 +245,9 @@ struct FileBrowserView: View {
         _showingRecents = State(initialValue: recents)
     }
 
+    /// Which sidebar place this view shows; the view stays, the place changes.
+    private var placeKey: String { recents ? RecentFiles.path : start.path }
+
     /// The folder in the tab in front.
     private var browser: FolderBrowser { tabs.current }
 
@@ -317,6 +320,19 @@ struct FileBrowserView: View {
                 note = message
                 browser.reload()
             }
+        }
+        // The sidebar moves this same view to another place instead of making
+        // a new one: a new view would leave the window's toolbar empty.
+        .onChange(of: placeKey) { key in
+            // Read the new place from the key itself: the closure may still
+            // hold the previous place's values.
+            let isRecents = key == RecentFiles.path
+            search = ""
+            selection = nil
+            showingRecents = isRecents
+            if isRecents { recentFiles.start() } else { recentFiles.stop() }
+            tabs.reset(to: isRecents ? FileManager.default.homeDirectoryForCurrentUser : URL(fileURLWithPath: key))
+            publishSelection()
         }
         .onChange(of: tabs.active) { _ in
             selection = nil

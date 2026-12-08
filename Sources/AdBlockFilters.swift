@@ -2,7 +2,7 @@ import Foundation
 import WebKit
 
 /// The filter lists the ad blocker can use, downloaded from their makers and
-/// refreshed once a week.
+/// checked for updates the first time the app opens each day.
 enum FilterList: String, CaseIterable, Identifiable, Codable {
     case easyList, easyPrivacy, adGuardBase, cookieNotices
 
@@ -66,7 +66,8 @@ enum FilterStore {
     }
 
     static func needsUpdate(_ lists: Set<FilterList>) -> Bool {
-        guard let last = lastUpdate, Date().timeIntervalSince(last) < 7 * 86_400 else { return true }
+        // Checked the first time the app opens each day.
+        guard let last = lastUpdate, Calendar.current.isDateInToday(last) else { return true }
         return lists.contains { !has($0) }
     }
 

@@ -5,7 +5,7 @@ import WebKit
 /// WebKit content rules stop the requests before they leave the Mac, hide the
 /// empty ad frames left behind, and a small script skips YouTube video ads.
 /// On top of the built-in rules it can use EasyList, EasyPrivacy and AdGuard
-/// lists (refreshed weekly), the user's own blocked sites and hidden elements.
+/// lists (checked daily), the user's own blocked sites and hidden elements.
 final class AdBlocker: ObservableObject {
 
     static let shared = AdBlocker()
@@ -66,7 +66,7 @@ final class AdBlocker: ObservableObject {
         rejectCookies = defaults.object(forKey: "adBlockRejectCookies") as? Bool ?? true
         stripTracking = defaults.object(forKey: "adBlockStripTracking") as? Bool ?? true
         rebuild()
-        // Fresh lists once a week, a little after launch so it never slows startup.
+        // Fresh lists on the first launch of each day, a little after launch so it never slows startup.
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
             guard let self, self.enabled, FilterStore.needsUpdate(self.activeLists) else { return }
             self.updateLists()

@@ -565,6 +565,12 @@ final class FileTabs: ObservableObject {
 
     func closeCurrent() { close(active) }
 
+    /// Another place chosen in the sidebar: one tab, there.
+    func reset(to url: URL) {
+        browsers = [FolderBrowser(start: url)]
+        active = 0
+    }
+
     /// The view watches this object; pass the active folder's changes on.
     private func observeActive() {
         forward = current.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
