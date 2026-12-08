@@ -25,6 +25,10 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
+        Release(version: "2.1.11", date: "2026-12-08", changes: [
+            (.design, "Settings: Background and WhatsApp have their own tabs instead of sitting inside General."),
+            (.design, "Settings › General › Memory: Pages kept loaded goes in steps of two, from 2 to 12.")
+        ]),
         Release(version: "2.1.10", date: "2026-12-08", changes: [
             (.fixed, "Assistants you opened stay alive in the background: switching to another section no longer unloads or reloads them, and the page limit, the idle timer and memory pressure leave them alone. Unload one yourself from its right-click menu."),
             (.fixed, "Music keeps playing when you switch to another tab or section, and stays loaded once opened."),

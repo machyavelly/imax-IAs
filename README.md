@@ -119,13 +119,19 @@ English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), l
 
 Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
-## What's new in 2.1.10
+## What's new in 2.1.11
 
+- **Settings**: Background and WhatsApp have their own tabs; Pages kept loaded goes from 2 to 12 in steps of two.
 - **Assistants stay alive in the background**: once opened, they are no longer unloaded or reloaded when you switch sections.
 - **Music keeps playing** when you switch to another tab or section; WhatsApp keeps playing voice messages too.
 
 <details>
 <summary><b>Release history</b></summary>
+
+### Version 2.1.11
+
+- **Settings**: Background and WhatsApp moved out of General into their own tabs.
+- **Memory**: Pages kept loaded goes in steps of two, from 2 to 12.
 
 ### Version 2.1.10
 
@@ -407,4 +413,4 @@ To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 
 ---
 
-<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.10</sub></p>
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.11</sub></p>

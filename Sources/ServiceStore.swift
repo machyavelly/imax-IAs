@@ -233,7 +233,11 @@ final class ServiceStore: ObservableObject {
             .map { LocationItem(name: ($0 as NSString).lastPathComponent, path: $0, symbol: "folder") }
         unloadIdleEnabled = defaults.bool(forKey: "unloadIdleEnabled")
         idleMinutes = defaults.integer(forKey: "idleMinutes")
-        maxLiveTabs = max(1, defaults.integer(forKey: "maxLiveTabs"))
+        // The picker offers 2, 4, 6 … 12: round an older setting (1, 3) up to the next step.
+        let savedLimit = defaults.integer(forKey: "maxLiveTabs")
+        let limit = min(12, max(2, savedLimit + savedLimit % 2))
+        defaults.set(limit, forKey: "maxLiveTabs")
+        maxLiveTabs = limit
         appearance = AppAppearance(rawValue: defaults.string(forKey: "appearance") ?? "system") ?? .system
         iconStyle = IconStyle(rawValue: defaults.string(forKey: "iconStyle") ?? "adaptive") ?? .adaptive
 

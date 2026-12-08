@@ -17,6 +17,8 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             general.tabItem { Label("General", systemImage: "gearshape") }
+            backgroundTab.tabItem { Label("Background", systemImage: "square.stack.3d.down.right") }
+            whatsAppTab.tabItem { Label("WhatsApp", systemImage: "message") }
             sidebarTab.tabItem { Label("Sidebar", systemImage: "sidebar.left") }
             filesTab.tabItem { Label("Files", systemImage: "folder") }
             browserTab.tabItem { Label("Browser", systemImage: "safari") }
@@ -24,7 +26,7 @@ struct SettingsView: View {
             PasswordsView().tabItem { Label("Passwords", systemImage: "key") }
             sessions.tabItem { Label("Sessions", systemImage: "person.crop.circle") }
         }
-        .frame(width: 520, height: 560)
+        .frame(width: 680, height: 560)
     }
 
     // MARK: - General
@@ -63,48 +65,6 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Background") {
-                ForEach(WebApp.social) { app in
-                    Toggle("Keep \(app.name) running in the background", isOn: Binding(
-                        get: { pool.keepAlive.contains(app.id) },
-                        set: { pool.setKeepAlive($0, for: app.id) }
-                    ))
-                }
-                Text("Always-on tabs load when the app opens and are never unloaded, so new messages keep arriving while you use other sections. They don't count towards the page limit.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Section("WhatsApp") {
-                Toggle("Keep deleted and edited messages", isOn: Binding(
-                    get: { WhatsAppExtras.keepsDeleted },
-                    set: {
-                        UserDefaults.standard.set($0, forKey: "whatsappKeepDeleted")
-                        WhatsAppExtras.setGhost(.saveStatus, WhatsAppExtras.Ghost.saveStatus.isOn)
-                    }
-                ))
-                ForEach(WhatsAppExtras.Ghost.allCases) { option in
-                    Toggle(option.title, isOn: Binding(
-                        get: { option.isOn },
-                        set: { WhatsAppExtras.setGhost(option, $0); ghostRevision += 1 }
-                    ))
-                }
-                .id(ghostRevision)
-                Text("Ghost mode: what you turn on here applies at once to the open WhatsApp tab. Hiding blue ticks also keeps chats marked unread until you reply.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Text("Every message that arrives while iMax IA is open is saved on this Mac, with its photos, videos, voice notes and documents. When someone deletes or edits one, the original text shows up again under it.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Button("Show Archive") { WhatsAppArchive.shared.showInFinder() }
-                }
-            }
-
             Section("Cache") {
                 Picker("Cache limit", selection: $cacheLimitMB) {
                     Text("500 MB").tag(512)
@@ -127,11 +87,12 @@ struct SettingsView: View {
 
             Section("Memory") {
                 Picker("Pages kept loaded", selection: $store.maxLiveTabs) {
-                    Text("1").tag(1)
                     Text("2").tag(2)
-                    Text("3").tag(3)
                     Text("4").tag(4)
                     Text("6").tag(6)
+                    Text("8").tag(8)
+                    Text("10").tag(10)
+                    Text("12").tag(12)
                 }
                 Text("Each open site is its own WebKit process. Opening one more than this drops the one you used longest ago; it reloads, still signed in, when you come back.")
                     .font(.caption)
@@ -167,6 +128,64 @@ struct SettingsView: View {
                     compatibilityRows
                 }
             }
+        }
+        .formStyle(.grouped)
+    }
+
+    // MARK: - Background
+
+    private var backgroundTab: some View {
+        Form {
+            Section("Background") {
+                ForEach(WebApp.social) { app in
+                    Toggle("Keep \(app.name) running in the background", isOn: Binding(
+                        get: { pool.keepAlive.contains(app.id) },
+                        set: { pool.setKeepAlive($0, for: app.id) }
+                    ))
+                }
+                Text("Always-on tabs load when the app opens and are never unloaded, so new messages keep arriving while you use other sections. They don't count towards the page limit.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+        }
+        .formStyle(.grouped)
+    }
+
+    // MARK: - WhatsApp
+
+    private var whatsAppTab: some View {
+        Form {
+            Section("WhatsApp") {
+                Toggle("Keep deleted and edited messages", isOn: Binding(
+                    get: { WhatsAppExtras.keepsDeleted },
+                    set: {
+                        UserDefaults.standard.set($0, forKey: "whatsappKeepDeleted")
+                        WhatsAppExtras.setGhost(.saveStatus, WhatsAppExtras.Ghost.saveStatus.isOn)
+                    }
+                ))
+                ForEach(WhatsAppExtras.Ghost.allCases) { option in
+                    Toggle(option.title, isOn: Binding(
+                        get: { option.isOn },
+                        set: { WhatsAppExtras.setGhost(option, $0); ghostRevision += 1 }
+                    ))
+                }
+                .id(ghostRevision)
+                Text("Ghost mode: what you turn on here applies at once to the open WhatsApp tab. Hiding blue ticks also keeps chats marked unread until you reply.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Text("Every message that arrives while iMax IA is open is saved on this Mac, with its photos, videos, voice notes and documents. When someone deletes or edits one, the original text shows up again under it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Show Archive") { WhatsAppArchive.shared.showInFinder() }
+                }
+            }
+
         }
         .formStyle(.grouped)
     }
