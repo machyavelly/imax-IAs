@@ -119,7 +119,7 @@ English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), l
 
 Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
-## What's new in 2.1.14
+## What's new in 2.5.2
 
 - **Files toolbar fixed**: it no longer goes blank after you pick another place in the sidebar.
 
@@ -134,7 +134,7 @@ Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 <details>
 <summary><b>Release history</b></summary>
 
-### Version 2.1.14
+### Version 2.5.2
 
 - **Files**: the toolbar no longer goes blank and stops responding after you pick another place
   in the sidebar.
@@ -443,4 +443,4 @@ To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 
 ---
 
-<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.1.14</sub></p>
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.5.2</sub></p>

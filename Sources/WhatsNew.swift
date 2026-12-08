@@ -25,7 +25,7 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
-        Release(version: "2.1.14", date: "2026-12-08", changes: [
+        Release(version: "2.5.2", date: "2026-12-08", changes: [
             (.fixed, "Files: the toolbar no longer goes blank and stops responding after you pick another place in the sidebar."),
             (.design, "Ad Blocker: the filter lists are checked for updates the first time you open the app each day, instead of once a week.")
         ]),
