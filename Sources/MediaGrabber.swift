@@ -40,6 +40,15 @@ final class IMaxWebView: WKWebView {
             menu.insertItem(.separator(), at: 1)
         }
 
+        // Ad blocker: hide whatever was right-clicked on this site, for good.
+        if AdBlocker.shared.enabled, let host = url?.host?.lowercased(),
+           !AIService.all.contains(where: { host == $0.url.host?.lowercased() }) {
+            let hide = NSMenuItem(title: L("Hide This Element"), action: #selector(hideElement(_:)), keyEquivalent: "")
+            hide.target = self
+            menu.addItem(.separator())
+            menu.addItem(hide)
+        }
+
         let onMedia = ids.contains { $0.contains("Image") || $0.contains("Media") || $0.contains("Video") }
         let onLink = ids.contains { $0.contains("Link") }
         guard onMedia || onLink || mediaEverywhere else { return }
@@ -80,6 +89,14 @@ final class IMaxWebView: WKWebView {
         send.submenu = choices
         menu.insertItem(send, at: 0)
         menu.insertItem(.separator(), at: 2)
+    }
+
+    @objc private func hideElement(_ sender: NSMenuItem) {
+        guard let host = url?.host?.lowercased() else { return }
+        evaluateJavaScript(AdBlocker.hideScript) { result, _ in
+            guard let selector = result as? String, !selector.isEmpty else { return }
+            AdBlocker.shared.hide(selector, on: host)
+        }
     }
 
     @objc private func sendSelectedText(_ sender: NSMenuItem) {

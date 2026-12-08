@@ -229,8 +229,10 @@ struct ContentView: View {
                 Label(location.name, systemImage: location.symbol)
                     .tag(SidebarItem.location(location.path))
                     .contextMenu {
-                        Button("Reveal in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([location.url])
+                        if location.path != RecentFiles.path {
+                            Button("Reveal in Finder") {
+                                NSWorkspace.shared.activateFileViewerSelecting([location.url])
+                            }
                         }
                         if store.customLocations.contains(where: { $0.path == location.path }) {
                             Button("Remove from Files") {
@@ -414,9 +416,16 @@ struct ContentView: View {
             }
 
         case .location(let path):
-            FileBrowserView(title: (path as NSString).lastPathComponent,
-                            start: URL(fileURLWithPath: path))
-                .id(path)
+            if path == RecentFiles.path {
+                FileBrowserView(title: L("Recents"),
+                                start: FileManager.default.homeDirectoryForCurrentUser,
+                                recents: true)
+                    .id(path)
+            } else {
+                FileBrowserView(title: (path as NSString).lastPathComponent,
+                                start: URL(fileURLWithPath: path))
+                    .id(path)
+            }
 
         case .cloud(let id), .social(let id):
             if let app = WebApp.find(id) {

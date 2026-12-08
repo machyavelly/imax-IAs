@@ -25,6 +25,21 @@ struct Release: Identifiable {
 /// Newest first. Add an entry here with every release.
 enum ReleaseNotes {
     static let all: [Release] = [
+        Release(version: "2.1.13", date: "2026-12-08", changes: [
+            (.fixed, "The Keychain no longer asks for your password for \"iMax IA WebCrypto Master Key\": the app keeps that key in its own Keychain item, which it reads without asking. WhatsApp stays signed in."),
+            (.new, "Files: Rename Files renames several files at once — replace text, add text, number them or change their case, with a preview."),
+            (.new, "Files: Finder colour tags — see them next to each name and set them from the right-click menu."),
+            (.new, "Files: folders show their size in the list view (Settings › Files › Calculate folder sizes)."),
+            (.new, "Files: right-click › Compress makes a ZIP; right-click a ZIP › Extract opens it."),
+            (.new, "Files: right-click an image › Convert Image… saves a JPEG, PNG or HEIC copy, at the original size or smaller."),
+            (.new, "Files: tabs, as in the Finder — ⌘T, the New Tab button or right-click a folder › Open in New Tab."),
+            (.new, "Files: Recents in the sidebar, with the files you opened in the last 30 days."),
+            (.new, "Ad Blocker: EasyList, EasyPrivacy and AdGuard Base, updated once a week, on top of the built-in rules."),
+            (.new, "Ad Blocker: cookie notices are hidden and rejected automatically."),
+            (.new, "Ad Blocker: right-click › Hide This Element removes anything from a site for good; bring it back in Settings › Ad Blocker."),
+            (.new, "Ad Blocker: tracking is taken out of links you open (utm, fbclid, gclid…)."),
+            (.new, "Ad Blocker: block any site of your own in Settings › Ad Blocker › Blocked sites.")
+        ]),
         Release(version: "2.1.12", date: "2026-12-08", changes: [
             (.design, "The file bar is now a small floating panel, translucent like macOS, centred at the bottom of the window: the file's name, one click to each assistant, Preview and Show in Finder. The same panel everywhere — Files, downloads in Clouds and Social, files opened in Social and the PDF viewer. Esc or ✕ hides it.")
         ]),

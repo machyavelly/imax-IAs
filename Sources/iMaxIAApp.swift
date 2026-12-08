@@ -63,6 +63,10 @@ struct iMaxIAApp: App {
 
             CommandGroup(replacing: .newItem) {
                 Button("New Tab") {
+                    if case .location = ServiceStore.shared.selection {
+                        NotificationCenter.default.post(name: .filesNewTab, object: nil)
+                        return
+                    }
                     let tabs = BrowserTabs.shared
                     ServiceStore.shared.selection = .browser(tabs.profile.rawValue)
                     tabs.newTab()
@@ -72,6 +76,8 @@ struct iMaxIAApp: App {
                 Button("Close Tab") {
                     if case .browser = ServiceStore.shared.selection {
                         BrowserTabs.shared.closeCurrent()
+                    } else if case .location = ServiceStore.shared.selection {
+                        NotificationCenter.default.post(name: .filesCloseTab, object: nil)
                     } else {
                         NSApp.keyWindow?.performClose(nil)
                     }

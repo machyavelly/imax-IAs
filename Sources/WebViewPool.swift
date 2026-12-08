@@ -49,6 +49,7 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
 
     override init() {
         super.init()
+        WebCryptoKey.prepare()
         watchMemoryPressure()
     }
 
@@ -208,10 +209,18 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         }
         let blocker = AdBlocker.shared
         if blocker.enabled {
-            if let list = blocker.ruleList { config.userContentController.add(list) }
+            for list in blocker.ruleLists { config.userContentController.add(list) }
             config.userContentController.addUserScript(
                 WKUserScript(source: AdBlocker.youTubeScript, injectionTime: .atDocumentEnd,
                              forMainFrameOnly: true))
+            config.userContentController.addUserScript(
+                WKUserScript(source: AdBlocker.hideRecorder, injectionTime: .atDocumentStart,
+                             forMainFrameOnly: true))
+            if blocker.rejectCookies, !AIService.all.contains(where: { $0.id == targetID }) {
+                config.userContentController.addUserScript(
+                    WKUserScript(source: AdBlocker.cookieScript, injectionTime: .atDocumentEnd,
+                                 forMainFrameOnly: false))
+            }
         }
         return config
     }
@@ -257,11 +266,11 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     /// Puts the ad blocker's current rules into every open tab; pages pick
     /// them up from their next load.
     func applyContentRules() {
-        let list = AdBlocker.shared.ruleList
+        let lists = AdBlocker.shared.ruleLists
         for view in views.values {
             let controller = view.configuration.userContentController
             controller.removeAllContentRuleLists()
-            if let list { controller.add(list) }
+            for list in lists { controller.add(list) }
         }
     }
 
@@ -416,6 +425,14 @@ final class WebViewPool: NSObject, ObservableObject, WKNavigationDelegate, WKUID
            target?.id.hasPrefix("browser") ?? false {
             BrowserTabs.open(url, select: false, from: target?.id)
             decisionHandler(.cancel); return
+        }
+        // Addresses carrying utm_, fbclid, gclid… load without them.
+        if navigationAction.targetFrame?.isMainFrame ?? false,
+           navigationAction.request.httpMethod?.uppercased() ?? "GET" == "GET",
+           let clean = AdBlocker.shared.cleaned(url) {
+            decisionHandler(.cancel)
+            webView.load(URLRequest(url: clean))
+            return
         }
         // Links that leave an assistant open in the Safari section.
         if navigationAction.navigationType == .linkActivated, !staysInApp(url, target: target) {

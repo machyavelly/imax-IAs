@@ -36,6 +36,8 @@ struct FileEntry: Identifiable, Hashable {
     var target: URL? = nil
     /// Whether an iCloud Drive file is on this Mac or only in the cloud.
     var cloud: CloudFiles.State = .local
+    /// Finder tags, by name.
+    var tags: [String] = []
 
     var id: String { url.path }
     /// The item to open, preview or send — the original behind an alias.
@@ -64,7 +66,7 @@ struct FileEntry: Identifiable, Hashable {
 
     static let resourceKeys: Set<URLResourceKey> = [
         .isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey,
-        .isAliasFileKey, .isSymbolicLinkKey
+        .isAliasFileKey, .isSymbolicLinkKey, .tagNamesKey
     ]
 
     static func make(_ url: URL) -> FileEntry {
@@ -89,7 +91,8 @@ struct FileEntry: Identifiable, Hashable {
                          size: Int64(values?.fileSize ?? 0),
                          modified: values?.contentModificationDate ?? .distantPast,
                          target: target,
-                         cloud: isFolder ? .local : CloudFiles.state(of: target ?? url))
+                         cloud: isFolder ? .local : CloudFiles.state(of: target ?? url),
+                         tags: values?.tagNames ?? [])
     }
 
     /// Contents of a folder, folders first, as the Finder sorts them.
@@ -213,8 +216,16 @@ struct FileBrowserView: View {
     let title: String
     let start: URL
 
-    @StateObject private var browser: FolderBrowser
+    let recents: Bool
+
+    @StateObject private var tabs: FileTabs
     @StateObject private var spotlight = SpotlightSearch()
+    @StateObject private var recentFiles = RecentFiles()
+    @ObservedObject private var folderSizes = FolderSizes.shared
+    @AppStorage("calculateFolderSizes") private var calculateSizes = true
+    @State private var showingRecents: Bool
+    @State private var batchRenaming = false
+    @State private var converting: FileEntry?
     @AppStorage("fileViewMode") private var modeRaw = FileViewMode.list.rawValue
 
     @State private var selection: FileEntry.ID?
@@ -226,11 +237,20 @@ struct FileBrowserView: View {
     @State private var hiddenBarFor: String?
     @State private var renameText = ""
 
-    init(title: String, start: URL) {
+    init(title: String, start: URL, recents: Bool = false) {
         self.title = title
         self.start = start
-        _browser = StateObject(wrappedValue: FolderBrowser(start: start))
+        self.recents = recents
+        _tabs = StateObject(wrappedValue: FileTabs(start: start))
+        _showingRecents = State(initialValue: recents)
     }
+
+    /// The folder in the tab in front.
+    private var browser: FolderBrowser { tabs.current }
+
+    /// Spotlight results and Recents list files from many folders, so the
+    /// list shows where each one is.
+    private var listsManyFolders: Bool { searching || showingRecents }
 
     private var mode: FileViewMode { FileViewMode(rawValue: modeRaw) ?? .list }
 
@@ -239,7 +259,9 @@ struct FileBrowserView: View {
     }
 
     private var shownEntries: [FileEntry] {
-        searching ? spotlight.results.map(FileEntry.make) : browser.entries
+        if searching { return spotlight.results.map(FileEntry.make) }
+        if showingRecents { return recentFiles.results.map(FileEntry.make) }
+        return browser.entries
     }
 
     private var selectedEntry: FileEntry? {
@@ -249,6 +271,10 @@ struct FileBrowserView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if tabs.browsers.count > 1 {
+                tabBar
+                Divider()
+            }
             if searching {
                 searchScopeBar
                 Divider()
@@ -269,7 +295,8 @@ struct FileBrowserView: View {
             statusBar
             pathBar
         }
-        .navigationTitle(Self.displayName(browser.current.path == "/" ? "/" : browser.current.lastPathComponent))
+        .navigationTitle(showingRecents ? L("Recents")
+                         : Self.displayName(browser.current.path == "/" ? "/" : browser.current.lastPathComponent))
         .toolbar(id: "files-toolbar") { toolbarItems }
         .background {
             Button("") { browser.goUp() }
@@ -279,9 +306,30 @@ struct FileBrowserView: View {
                 .disabled(!browser.canGoUp || searching)
         }
         .sheet(item: $renamingEntry) { entry in renameSheet(entry) }
+        .sheet(isPresented: $batchRenaming) {
+            BatchRenameSheet(folder: browser.current, entries: shownEntries) { message in
+                note = message
+                browser.reload()
+            }
+        }
+        .sheet(item: $converting) { entry in
+            ConvertImageSheet(file: entry.resolved) { message in
+                note = message
+                browser.reload()
+            }
+        }
+        .onChange(of: tabs.active) { _ in
+            selection = nil
+            publishSelection()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .filesNewTab)) { _ in newTab(browser.current) }
+        .onReceive(NotificationCenter.default.publisher(for: .filesCloseTab)) { _ in
+            if tabs.browsers.count > 1 { tabs.closeCurrent() } else { NSApp.keyWindow?.performClose(nil) }
+        }
         .onChange(of: selection) { _ in publishSelection() }
         .onChange(of: browser.current) { _ in publishSelection() }
         .onAppear {
+            if recents { recentFiles.start() }
             publishSelection()
             SpaceBarQuickLook.shared.start()
             FileSelection.shared.viewers += 1
@@ -295,6 +343,7 @@ struct FileBrowserView: View {
         .onDisappear {
             searchTask?.cancel()
             spotlight.stop()
+            recentFiles.stop()
             SpaceBarQuickLook.shared.stop()
             FileSelection.shared.viewers = max(0, FileSelection.shared.viewers - 1)
         }
@@ -331,8 +380,8 @@ struct FileBrowserView: View {
     @ToolbarContentBuilder
     private var navigationItems: some CustomizableToolbarContent {
         ToolbarItem(id: "files.back", placement: .navigation) {
-            Button { browser.goBack() } label: { Label("Back", systemImage: "chevron.left") }
-                .disabled(!browser.canGoBack || searching)
+            Button { goBack() } label: { Label("Back", systemImage: "chevron.left") }
+                .disabled(!(browser.canGoBack || (recents && !showingRecents)) || searching)
                 .keyboardShortcut("[", modifiers: .command)
                 .help("Back (⌘[)")
         }
@@ -365,6 +414,15 @@ struct FileBrowserView: View {
         ToolbarItem(id: "files.newFolder") {
             Button { newFolder() } label: { Label("New Folder", systemImage: "folder.badge.plus") }
                 .help("New folder")
+        }
+        ToolbarItem(id: "files.newTab") {
+            Button { newTab(browser.current) } label: { Label("New Tab", systemImage: "plus.square.on.square") }
+                .help("New tab (⌘T)")
+        }
+        ToolbarItem(id: "files.batchRename") {
+            Button { batchRenaming = true } label: { Label("Rename Files", systemImage: "pencil.line") }
+                .disabled(!shownEntries.contains { !$0.isDirectory })
+                .help("Rename several files at once")
         }
         ToolbarItem(id: "files.quickLook") {
             Button { quickLook() } label: { Label("Quick Look", systemImage: "eye") }
@@ -520,6 +578,7 @@ struct FileBrowserView: View {
                             Text(entry.name)
                                 .font(.system(size: 12))
                                 .lineLimit(2)
+                            TagDots(tags: entry.tags)
                         }
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 4)
@@ -547,11 +606,12 @@ struct FileBrowserView: View {
                 HStack(spacing: 8) {
                     EntryIcon(entry: entry, size: 16)
                     Text(entry.name).lineLimit(1)
+                    TagDots(tags: entry.tags)
                     CloudBadge(state: entry.cloud)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                if searching {
+                if listsManyFolders {
                     Text(entry.url.deletingLastPathComponent().path)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
@@ -561,7 +621,7 @@ struct FileBrowserView: View {
                 } else {
                     Text(entry.kindText).frame(width: 100, alignment: .leading)
                         .foregroundStyle(.secondary)
-                    Text(entry.sizeText).frame(width: 84, alignment: .trailing)
+                    Text(sizeLabel(entry)).frame(width: 84, alignment: .trailing)
                         .monospacedDigit().foregroundStyle(.secondary)
                     Text(entry.dateText).frame(width: 136, alignment: .trailing)
                         .monospacedDigit().foregroundStyle(.secondary)
@@ -598,8 +658,9 @@ struct FileBrowserView: View {
             entry: entry,
             selection: $selection,
             open: {
-                if searching {
+                if listsManyFolders {
                     search = ""
+                    showingRecents = false
                     browser.go(to: entry.isDirectory ? entry.resolved : entry.resolved.deletingLastPathComponent())
                 } else {
                     browser.open(entry)
@@ -611,8 +672,78 @@ struct FileBrowserView: View {
             trash: { trash([entry.url]) },
             send: { send(entry, to: $0) },
             openFile: { openFile(entry) },
-            refresh: { browser.reload() }
+            refresh: { browser.reload() },
+            extras: EntryExtras(
+                openInNewTab: { newTab(entry.resolved) },
+                compress: { compress(entry) },
+                extract: { extract(entry) },
+                convert: { converting = entry },
+                toggleTag: { name in
+                    FileTags.toggle(name, on: entry.url)
+                    browser.reload()
+                }
+            )
         )
+    }
+
+    /// Folders show what they hold once worked out, as the Finder does.
+    private func sizeLabel(_ entry: FileEntry) -> String {
+        guard entry.isDirectory else { return entry.sizeText }
+        guard calculateSizes, entry.target == nil else { return "--" }
+        guard let size = folderSizes.size(of: entry.url, modified: entry.modified) else { return "…" }
+        return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    }
+
+    // MARK: - Tabs
+
+    /// Finder-style tabs: shown once a second folder is open.
+    private var tabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(tabs.browsers.enumerated()), id: \.offset) { index, folder in
+                FileTabButton(title: Self.displayName(folder.current.path == "/" ? "/" : folder.current.lastPathComponent),
+                              active: index == tabs.active,
+                              select: { tabs.active = index },
+                              close: { tabs.close(index) })
+                if index < tabs.browsers.count - 1 { Divider().frame(height: 16) }
+            }
+        }
+        .frame(height: 26)
+        .background(.bar)
+    }
+
+    private func newTab(_ url: URL) {
+        showingRecents = false
+        tabs.open(url)
+    }
+
+    private func goBack() {
+        if !browser.canGoBack && recents && !showingRecents {
+            showingRecents = true
+        } else {
+            browser.goBack()
+        }
+    }
+
+    private func compress(_ entry: FileEntry) {
+        note = L("Compressing %@…", entry.name)
+        Archiver.compress(entry.url) { result in
+            switch result {
+            case .success(let url): note = L("Saved %@.", url.lastPathComponent); selection = url.path
+            case .failure(let error): note = error.message
+            }
+            browser.reload()
+        }
+    }
+
+    private func extract(_ entry: FileEntry) {
+        note = L("Extracting %@…", entry.name)
+        Archiver.extract(entry.resolved) { result in
+            switch result {
+            case .success(let url): note = L("Extracted to %@.", url.lastPathComponent); selection = url.path
+            case .failure(let error): note = error.message
+            }
+            browser.reload()
+        }
     }
 
     @ViewBuilder
@@ -620,6 +751,10 @@ struct FileBrowserView: View {
         Button("New Folder") { newFolder() }
         Button("Paste") { paste() }
             .disabled(FileOps.pasteboardURLs.isEmpty)
+        Divider()
+        Button("Rename Files…") { batchRenaming = true }
+            .disabled(!shownEntries.contains { !$0.isDirectory })
+        Button("Open in New Tab") { newTab(browser.current) }
         Divider()
         Button("Reveal This Folder in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([browser.current])
@@ -938,6 +1073,7 @@ struct EntryInteractions: ViewModifier {
     let send: (AIService) -> Void
     let openFile: () -> Void
     let refresh: () -> Void
+    var extras: EntryExtras? = nil
 
     func body(content: Content) -> some View {
         content
@@ -956,6 +1092,7 @@ struct EntryInteractions: ViewModifier {
             .contextMenu {
                 if entry.isDirectory {
                     Button("Open") { open() }
+                    if let extras { Button("Open in New Tab") { extras.openInNewTab() } }
                 } else {
                     Menu("Send to an AI") {
                         ForEach(Array(AIService.all.enumerated()), id: \.element.id) { index, service in
@@ -992,6 +1129,28 @@ struct EntryInteractions: ViewModifier {
                 Button("Duplicate") { duplicate() }
                 Button("Copy") { FileOps.copyToPasteboard([entry.url]) }
                 Button("Move to Bin") { trash() }
+                if let extras {
+                    Divider()
+                    if Archiver.isZip(entry.resolved) {
+                        Button("Extract") { extras.extract() }
+                    }
+                    Button(L("Compress “%@”", entry.name)) { extras.compress() }
+                    if !entry.isDirectory && ImageConverter.isImage(entry.resolved) {
+                        Button("Convert Image…") { extras.convert() }
+                    }
+                    Menu("Tags") {
+                        ForEach(FileTags.standard) { tag in
+                            Toggle(isOn: Binding(get: { entry.tags.contains(tag.name) },
+                                                 set: { _ in extras.toggleTag(tag.name) })) {
+                                Label {
+                                    Text(tag.name)
+                                } icon: {
+                                    Image(nsImage: FileTabButton.dot(tag.color))
+                                }
+                            }
+                        }
+                    }
+                }
                 Divider()
                 Button("Reveal in Finder") {
                     NSWorkspace.shared.activateFileViewerSelecting([entry.url])
@@ -1056,5 +1215,60 @@ struct AliasArrow: View {
             .padding(max(1, size * 0.04))
             .background(Color.white, in: RoundedRectangle(cornerRadius: max(1, size * 0.05)))
             .shadow(color: .black.opacity(0.25), radius: 0.5)
+    }
+}
+
+
+/// Things only the Files browser offers from an item's right-click menu.
+struct EntryExtras {
+    let openInNewTab: () -> Void
+    let compress: () -> Void
+    let extract: () -> Void
+    let convert: () -> Void
+    let toggleTag: (String) -> Void
+}
+
+/// One tab in the Files tab bar.
+struct FileTabButton: View {
+    let title: String
+    let active: Bool
+    let select: () -> Void
+    let close: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .font(.system(size: 11, weight: active ? .semibold : .regular))
+                .foregroundStyle(active ? .primary : .secondary)
+                .lineLimit(1)
+                .padding(.horizontal, 22)
+            HStack {
+                if hovering {
+                    Button(action: close) {
+                        Image(systemName: "xmark").font(.system(size: 8, weight: .bold))
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Close Tab")
+                }
+                Spacer()
+            }
+            .padding(.leading, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(active ? Color.primary.opacity(0.06) : .clear)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: select)
+        .onHover { hovering = $0 }
+    }
+
+    /// A round colour swatch for menus, which can't draw SwiftUI shapes.
+    static func dot(_ color: NSColor) -> NSImage {
+        let image = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
+            color.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1)).fill()
+            return true
+        }
+        return image
     }
 }

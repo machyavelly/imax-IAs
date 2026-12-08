@@ -11,6 +11,8 @@ struct SettingsView: View {
     @ObservedObject private var loginItem = LoginItem.shared
     @ObservedObject private var adBlocker = AdBlocker.shared
     @State private var newAllowedSite = ""
+    @State private var newBlockedSite = ""
+    @AppStorage("calculateFolderSizes") private var calculateFolderSizes = true
     @State private var ghostRevision = 0
     @State private var message = ""
 
@@ -202,30 +204,112 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("Allowed sites") {
-                if adBlocker.allowed.isEmpty {
-                    Text("No sites — ads are blocked everywhere.")
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(adBlocker.allowed, id: \.self) { host in
+            Group {
+                Section {
+                    ForEach(FilterList.allCases.filter { $0 != .cookieNotices }) { list in
+                        Toggle(isOn: Binding(get: { adBlocker.lists.contains(list) },
+                                             set: { adBlocker.setList(list, on: $0) })) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(list.title)
+                                Text(list.subtitle).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     HStack {
-                        Text(host)
+                        if adBlocker.updating { ProgressView().controlSize(.small) }
+                        Text(listStatus).font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button { adBlocker.disallow(host) } label: { Image(systemName: "minus.circle") }
-                            .buttonStyle(.borderless)
-                            .help("Remove")
+                        Button("Update Now") { adBlocker.updateLists() }
+                            .disabled(adBlocker.updating)
+                    }
+                } header: {
+                    Text("Filter lists")
+                } footer: {
+                    Text("Downloaded from their makers and updated once a week.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+
+                Section("Extras") {
+                    Toggle("Hide cookie notices and reject them", isOn: $adBlocker.rejectCookies)
+                    Toggle("Remove tracking from links (utm, fbclid, gclid…)", isOn: $adBlocker.stripTracking)
+                }
+
+                Section {
+                    if adBlocker.hidden.isEmpty {
+                        Text("Right-click anything on a page and choose Hide This Element.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(adBlocker.hidden.keys.sorted(), id: \.self) { host in
+                        HStack {
+                            Text(host)
+                            Text(L("%lld hidden", adBlocker.hidden[host]?.count ?? 0))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Show Again") { adBlocker.showAgain(on: host) }
+                        }
+                    }
+                } header: {
+                    Text("Hidden elements")
+                }
+
+                Section("Blocked sites") {
+                    if adBlocker.blocked.isEmpty {
+                        Text("No sites of your own.").foregroundStyle(.secondary)
+                    }
+                    ForEach(adBlocker.blocked, id: \.self) { host in
+                        HStack {
+                            Text(host)
+                            Spacer()
+                            Button { adBlocker.unblock(host) } label: { Image(systemName: "minus.circle") }
+                                .buttonStyle(.borderless)
+                                .help("Remove")
+                        }
+                    }
+                    HStack {
+                        TextField("Site", text: $newBlockedSite, prompt: Text("ads.example.com"))
+                            .onSubmit(addBlockedSite)
+                        Button("Block", action: addBlockedSite)
+                            .disabled(newBlockedSite.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
-                HStack {
-                    TextField("Site", text: $newAllowedSite, prompt: Text("example.com"))
-                        .onSubmit(addAllowedSite)
-                    Button("Add", action: addAllowedSite)
-                        .disabled(newAllowedSite.trimmingCharacters(in: .whitespaces).isEmpty)
+
+                Section("Allowed sites") {
+                    if adBlocker.allowed.isEmpty {
+                        Text("No sites — ads are blocked everywhere.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(adBlocker.allowed, id: \.self) { host in
+                        HStack {
+                            Text(host)
+                            Spacer()
+                            Button { adBlocker.disallow(host) } label: { Image(systemName: "minus.circle") }
+                                .buttonStyle(.borderless)
+                                .help("Remove")
+                        }
+                    }
+                    HStack {
+                        TextField("Site", text: $newAllowedSite, prompt: Text("example.com"))
+                            .onSubmit(addAllowedSite)
+                        Button("Add", action: addAllowedSite)
+                            .disabled(newAllowedSite.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
                 }
             }
             .disabled(!adBlocker.enabled)
         }
         .formStyle(.grouped)
+    }
+
+    private var listStatus: String {
+        if !adBlocker.status.isEmpty { return adBlocker.status }
+        let rules = L("%lld rules", adBlocker.ruleCount)
+        guard let date = FilterStore.lastUpdate else { return rules }
+        return rules + " · " + L("Updated %@", date.formatted(date: .abbreviated, time: .shortened))
+    }
+
+    private func addBlockedSite() {
+        adBlocker.block(newBlockedSite)
+        newBlockedSite = ""
     }
 
     private func addAllowedSite() {
@@ -237,11 +321,17 @@ struct SettingsView: View {
 
     private var filesTab: some View {
         Form {
-            Section("Files") {
+            Section {
                 Picker("Default view", selection: $fileViewMode) {
                     ForEach(FileViewMode.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+                Toggle("Calculate folder sizes", isOn: $calculateFolderSizes)
+            } footer: {
+                Text("In the list view, each folder shows how much it holds, worked out in the background. Right-click a file for tags, ZIP and image conversion; ⌘T opens a new tab.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .formStyle(.grouped)

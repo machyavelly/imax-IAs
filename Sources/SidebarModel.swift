@@ -152,6 +152,7 @@ struct LocationItem: Identifiable, Hashable {
     static func defaults() -> [LocationItem] {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         var items: [LocationItem] = [
+            LocationItem(name: L("Recents"), path: RecentFiles.path, symbol: "clock"),
             LocationItem(name: L("Computer"), path: "/", symbol: "internaldrive")
         ]
         let iCloud = home + "/Library/Mobile Documents/com~apple~CloudDocs"
