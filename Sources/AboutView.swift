@@ -5,7 +5,7 @@ struct AboutView: View {
 
     /// Pulled from Info.plist so it always matches the build.
     private var version: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.5.2"
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.5.3"
         return L("Version %@", short)
     }
 

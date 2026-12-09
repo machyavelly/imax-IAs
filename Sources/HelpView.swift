@@ -72,7 +72,7 @@ struct HelpView: View {
                 "Google Drive, OneDrive, MEGA and Dropbox open as web tabs with their own sign-ins kept on this Mac.",
                 "Downloads and uploads work as they do in a browser; the macOS open panel handles file pickers.",
                 "To send a file from a drive to an assistant: Share › Send Next Download To › pick the assistant, then download the file — it goes straight to a new chat. Any download also shows a bar at the bottom with one click to each assistant, and right-click › Send to AI works on photos and file links.",
-                "To show a service's own logo in the sidebar, drop PNGs named <id>_light.png, <id>_dark.png and <id>_color.png into Resources/icons before building — gdrive, onedrive, mega, dropbox, whatsapp, instagram and x. Without them the app draws a plain symbol."
+                "To show a service's own logo in the sidebar, drop PNGs named <id>_light.png, <id>_dark.png, <id>_color.png and <id>_blue.png into Resources/icons before building — gdrive, onedrive, mega, dropbox, whatsapp, instagram, x, gmail, applemusic, safari and chrome. Without them the app draws a plain symbol."
             ]
         ),
         HelpTopic(
@@ -139,7 +139,7 @@ struct HelpView: View {
             icon: "circle.lefthalf.filled",
             body: [
                 "Preferences › Appearance switches the app between Light, Dark and Match system.",
-                "Preferences › Appearance › Sidebar icons chooses between Match system — the dark mark on light backgrounds, the light mark on dark ones — and Colorful, each service's full-color mark.",
+                "Preferences › Appearance › Sidebar icons chooses between Match system — the dark mark on light backgrounds, the light mark on dark ones — Colorful, each service's full-color mark, and Blue, every mark in the same blue.",
                 "Each assistant's page follows its own theme setting. If a web app looks light inside a dark window, change the theme inside that assistant's settings."
             ]
         ),

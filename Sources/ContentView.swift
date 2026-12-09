@@ -27,6 +27,7 @@ struct ServiceIcon: View {
 
     @ObservedObject private var store = ServiceStore.shared
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Group {
@@ -34,9 +35,10 @@ struct ServiceIcon: View {
                 Image(systemName: "sparkles")
                     .font(.system(size: size * 0.8))
                     .foregroundStyle(colorScheme == .dark ? Color.white : Color(nsColor: .secondaryLabelColor))
-            } else if let image = ServiceIcons.image(for: service,
+            } else if let image = ServiceIcons.image(id: service.id,
                                               style: store.iconStyle,
-                                              dark: colorScheme == .dark) {
+                                              dark: colorScheme == .dark,
+                                              points: size, scale: displayScale) {
                 Image(nsImage: image)
                     .resizable()
                     .interpolation(.high)
@@ -51,6 +53,33 @@ struct ServiceIcon: View {
     }
 }
 
+/// Icon for a browser in the sidebar: the Safari or Chrome mark when bundled, otherwise a symbol.
+struct BrowserIcon: View {
+    let profile: BrowserProfile
+    var size: CGFloat = 18
+
+    @ObservedObject private var store = ServiceStore.shared
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        Group {
+            if let image = ServiceIcons.image(id: profile.rawValue, style: store.iconStyle,
+                                              dark: colorScheme == .dark,
+                                              points: size, scale: displayScale) {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: profile.symbol)
+                    .font(.system(size: size * 0.78))
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
 /// Icon for a cloud or social tab: a bundled PNG when one exists, otherwise a symbol.
 struct WebAppIcon: View {
     let app: WebApp
@@ -58,11 +87,13 @@ struct WebAppIcon: View {
 
     @ObservedObject private var store = ServiceStore.shared
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Group {
             if let image = ServiceIcons.image(id: app.id, style: store.iconStyle,
-                                              dark: colorScheme == .dark) {
+                                              dark: colorScheme == .dark,
+                                              points: size, scale: displayScale) {
                 Image(nsImage: image)
                     .resizable()
                     .interpolation(.high)
@@ -285,7 +316,7 @@ struct ContentView: View {
 
     private func browserRow(_ profile: BrowserProfile) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: profile.symbol).frame(width: 18)
+            BrowserIcon(profile: profile)
             Text(profile.name)
             Spacer()
             if pool.loadedIDs.contains(where: { BrowserProfile.of(targetID: $0) == profile }) {

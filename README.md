@@ -119,8 +119,10 @@ English (US and UK), German, French, Spanish, Italian and Portuguese (Brazil), l
 
 Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
-## What's new in 2.5.2
+## What's new in 2.5.3
 
+- **Sidebar icons redrawn** at a higher resolution, with a new **Blue** style (Preferences › Appearance › Sidebar icons).
+- **New marks** for Gmail, Music, WhatsApp, X, Safari and Chrome in the sidebar.
 - **Files toolbar fixed**: it no longer goes blank after you pick another place in the sidebar.
 
 - **No more Keychain password prompt** for "iMax IA WebCrypto Master Key"; WhatsApp stays signed in.
@@ -133,6 +135,11 @@ Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
 <details>
 <summary><b>Release history</b></summary>
+
+### Version 2.5.3
+
+- **Sidebar icons**: redrawn at a higher resolution; new Blue style alongside Match system and
+  Colorful; new marks for Gmail, Music, WhatsApp, X, Safari and Chrome.
 
 ### Version 2.5.2
 
@@ -246,10 +253,10 @@ Requires macOS 13 Ventura or newer. Runs natively on Apple Silicon and Intel.
 
 - Name **iMax IA**, its own icon, dedicated About and Help (menus ⌘? and iMax IA › About).
 - **Dark mode**: Preferences › Appearance → Light / Dark / Match system.
-- **AI icons in the sidebar**: 128 px PNGs built into the app (`Resources/icons`),
-  in three variants per service — light, dark and color. Nothing is downloaded at
+- **Icons in the sidebar**: 512 px PNGs built into the app (`Resources/icons`),
+  in four variants per service — light, dark, color and blue. Nothing is downloaded at
   runtime. Preferences › Appearance › Sidebar icons switches between "Match system"
-  (automatic light/dark) and "Colorful".
+  (automatic light/dark), "Colorful" and "Blue".
 - **Trademarks** in About and Help: each assistant with the company that owns the mark, plus
   a notice that the logos are registered trademarks used only to identify the services
   and that iMax IA is an independent client, not affiliated with those companies.
@@ -443,4 +450,4 @@ To add another AI (Perplexity, DeepSeek, Mistral…), just add a new item to
 
 ---
 
-<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.5.2</sub></p>
+<p align="center"><sub>Made by Machyavelly Inc. 2026 · Version 2.5.3</sub></p>
